@@ -10,6 +10,9 @@ vi.mock('@capacitor/core', () => ({
   },
 }))
 
+// IndexedDB polyfill pour jsdom (tests du cache local)
+import 'fake-indexeddb/auto'
+
 // Mock localStorage
 const localStorageMock = (() => {
   let store = {}

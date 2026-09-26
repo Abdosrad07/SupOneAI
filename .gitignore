@@ -39,6 +39,8 @@ node_modules/
 
 # Artefacts RAG volumineux (régénérés / téléchargés au démarrage)
 backend/rag_data/
+backend/staticfiles/
+backend/.tfidf_cache/
 *.pyc
 
 # Signing keystores (NE JAMAIS COMMITER)

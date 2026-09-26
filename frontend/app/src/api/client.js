@@ -2,6 +2,12 @@
 const THRESH_LOW = 0.52
 const THRESH_MED = 0.68
 
+/**
+ * Backend par défaut de l'APK (déploiement Freebuff).
+ * Surchargé au build via VITE_API_URL (.env) si besoin.
+ */
+export const DEFAULT_API_URL = 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app'
+
 const STATUS_LABELS = {
   thinking:   'Réflexion…',
   searching:  'Recherche dans la base…',
@@ -60,7 +66,7 @@ export function getApiBase() {
   const isNative   = window.Capacitor?.isNativePlatform?.() === true
   const configured = normalizeBase(import.meta.env.VITE_API_URL)
 
-  if (isNative) return configured || 'http://10.0.2.2:8001'
+  if (isNative) return configured || DEFAULT_API_URL
 
   if (import.meta.env.DEV && (host === 'localhost' || host === '127.0.0.1')) return ''
 
@@ -69,6 +75,114 @@ export function getApiBase() {
   if (host.includes('192.168') || host.startsWith('10.')) return `http://${host}:8001`
 
   return ''
+}
+
+// ─── Authentification (backend DRF Token) ────────────────────────────────────
+
+const AUTH_KEY = 'supone-token'
+const USER_KEY = 'supone-user'
+
+export function getStoredUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function setStoredAuth({ token, user }) {
+  try {
+    localStorage.setItem(AUTH_KEY, token)
+    localStorage.setItem(USER_KEY, JSON.stringify(user))
+  } catch {
+    // quota / mode privé
+  }
+}
+
+export function clearStoredAuth() {
+  try {
+    localStorage.removeItem(AUTH_KEY)
+    localStorage.removeItem(USER_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Tente de valider le token stocké au démarrage.
+ * Retourne l'utilisateur si valide, sinon nettoie le stockage.
+ */
+export async function validateStoredAuth() {
+  const token = localStorage.getItem(AUTH_KEY)
+  if (!token) return null
+  try {
+    const base = getApiBase()
+    const res = await fetch(`${base}/api/auth/me/`, {
+      headers: { Authorization: `Token ${token}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) {
+      clearStoredAuth()
+      return null
+    }
+    return res.json()
+  } catch {
+    // Hors ligne : on garde le stockage, la validation se refera en ligne
+    return getStoredUser()
+  }
+}
+
+export async function apiLogin({ username, password }) {
+  const base = getApiBase()
+  const res = await fetch(`${base}/api/auth/login/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ username, password }),
+    signal: AbortSignal.timeout(12000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(data.detail || `Connexion impossible (${res.status})`)
+  }
+  setStoredAuth(data)
+  return data.user
+}
+
+export async function apiRegister({ username, email, password }) {
+  const base = getApiBase()
+  const res = await fetch(`${base}/api/auth/register/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ username, email, password }),
+    signal: AbortSignal.timeout(12000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    // Premier message d'erreur de champ renvoyé par le backend
+    const field = Object.keys(data || {})[0]
+    const first = field ? (Array.isArray(data[field]) ? data[field][0] : data[field]) : null
+    const msg = first || data.detail || `Inscription impossible (${res.status})`
+    throw new Error(typeof msg === 'string' ? msg : 'Inscription impossible')
+  }
+  setStoredAuth(data)
+  return data.user
+}
+
+export async function apiLogout() {
+  const token = localStorage.getItem(AUTH_KEY)
+  if (token) {
+    try {
+      await fetch(`${getApiBase()}/api/auth/logout/`, {
+        method: 'POST',
+        headers: { Authorization: `Token ${token}` },
+        signal: AbortSignal.timeout(6000),
+      })
+    } catch {
+      // Le token est supprimé côté client quoi qu'il arrive
+    }
+  }
+  clearStoredAuth()
 }
 
 // ─── Santé ───────────────────────────────────────────────────────────────────
@@ -114,7 +228,7 @@ export async function submitFeedback({
     // On n'envoie score_similarite que si c'est un nombre valide
     ...(typeof score === 'number' && isFinite(score) ? { score_similarite: score } : {}),
   }
-  if (faqId != null) payload.faq = faqId
+  if (faqId) payload.faq = faqId
 
   const res = await fetch(`${base}/api/feedback/`, {
     method:  'POST',

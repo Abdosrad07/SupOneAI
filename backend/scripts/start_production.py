@@ -36,9 +36,13 @@ def main() -> None:
     workers = os.environ.get("WEB_CONCURRENCY", "2")
     timeout = os.environ.get("GUNICORN_TIMEOUT", "120")
 
+    # Passage par sys.executable -m gunicorn : le binaire gunicorn du venv
+    # n'est pas forcément dans le PATH selon l'environnement d'exécution.
     os.execvp(
-        "gunicorn",
+        sys.executable,
         [
+            sys.executable,
+            "-m",
             "gunicorn",
             "config.wsgi:application",
             "--bind",

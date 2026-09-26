@@ -13,6 +13,15 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from faq.models import Feedback, FAQVector
 
+
+def _refresh_index(faq_id):
+    """Synchronise l'index en mémoire après modification d'un vecteur."""
+    try:
+        from chatbot.vector_index import refresh_row
+        transaction.on_commit(lambda: refresh_row(faq_id))
+    except Exception:
+        logger.warning("Rafraîchissement index vecteurs échoué (FAQ #%s)", faq_id, exc_info=True)
+
 logger = logging.getLogger(__name__)
 
 
@@ -69,6 +78,7 @@ def update_faq_vector_on_feedback(sender, instance, created, **kwargs):
 
         if new_norm != vector.norm:
             FAQVector.objects.filter(pk=vector_id).update(norm=new_norm)
+            _refresh_index(faq.pk)
 
     # Appliquer les updates de popularité en une seule query
     if updates:

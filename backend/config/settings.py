@@ -166,6 +166,17 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': _DEFAULT_RENDERERS,
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        # Protection anti-abus de l'API publique (mobile)
+        'anon': '120/hour',
+        'user': '300/hour',
+        # Freine le brute-force sur login/register
+        'auth': '30/hour',
+    },
 }
 
 # CORS : permissif en développement, restreint à une liste blanche en production.

@@ -20,7 +20,9 @@ Fonctions principales :
 
 import logging
 import pickle
+import re
 import tempfile
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +34,32 @@ logger = logging.getLogger(__name__)
 
 # Chemin pour sauvegarder le vectorizer entraîné
 VECTORIZER_PATH = Path(tempfile.gettempdir()) / 'tfidf_vectorizer.pkl'
+
+# Normalisation des apostrophes typographiques (espace : "l'inscription" →
+# "inscription", "SUP'PTIC" → "sup ptic", comme le fait déjà \w+ côté tokens).
+_APOSTROPHE_TABLE = str.maketrans({"'": " ", "’": " ", "‘": " ", "`": " "})
+
+
+def normalize_text(text) -> str:
+    """Normalisation indépendante de la saisie utilisateur.
+
+    - minuscules + suppression des accents ("scolarité" ≡ "scolarite") :
+      les utilisateurs tapent souvent sans accents au clavier mobile.
+    - apostrophes → espaces (comportement du tokenizer par défaut).
+    - le sigle SUP'PTIC est découpé "sup" + "ptic" dans le corpus ; les
+      saisies sans apostrophe ("SUPPTIC") sont alignées sur cette forme.
+
+    Appliqué côté entraînement ET côté requête : les deux espaces restent
+    cohérents quel que soit l'accent ou l'apostrophe utilisés.
+    """
+    if not text:
+        return ""
+    text = str(text).lower()
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    text = text.translate(_APOSTROPHE_TABLE)
+    text = re.sub(r"\bsupptic\b", "sup ptic", text)
+    return text
 
 # Vectorizer TF-IDF global (chargé depuis le disque)
 vectorizer = None
@@ -101,7 +129,8 @@ def train_vectorizer(corpus):
     vectorizer = TfidfVectorizer(
         norm=None,
         max_features=5000,  # LIMITE CRITIQUE !
-        dtype=np.float32     # float32 au lieu de float64
+        dtype=np.float32,    # float32 au lieu de float64
+        preprocessor=normalize_text,
     )
     
     # Ajuster le vectorizer sur le corpus fourni

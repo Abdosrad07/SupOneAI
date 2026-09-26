@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#1a4594</color>
-    <color name="colorPrimaryDark">#171717</color>
-    <color name="colorAccent">#3b82f6</color>
-    <color name="splashBackground">#171717</color>
+    <!-- Identité visuelle SUP'PTIC (assortie au logo et au splash) -->
+    <color name="colorPrimary">#1a3a84</color>
+    <color name="colorPrimaryDark">#0f2a66</color>
+    <color name="colorAccent">#2b6be4</color>
+    <color name="splashBackground">#1a3a84</color>
+    <color name="ic_launcher_background">#1a3a84</color>
 </resources>

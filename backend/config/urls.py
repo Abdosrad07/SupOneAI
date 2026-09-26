@@ -13,13 +13,35 @@ reste pleinement fonctionnelle.
 import logging
 
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 
 logger = logging.getLogger(__name__)
 
+
+def api_root(request):
+    """GET / — Index de l'API (vérification rapide de disponibilité)."""
+    return JsonResponse({
+        'name': "SUP'ONE AI API",
+        'version': '1.1.0',
+        'status': 'ok',
+        'endpoints': {
+            'health': '/api/health/',
+            'ask_phase1': '/api/chatbot/ask/',
+            'faq': '/api/faq/',
+            'categories': '/api/categories/',
+            'feedback': '/api/feedback/',
+            'stats': '/api/stats/',
+            'admin': '/admin/',
+        },
+    })
+
+
 urlpatterns = [
+    path('', api_root),
     path('admin/', admin.site.urls),
     path('api/', include('faq.urls')),
+    path('api/', include('users.urls')),
 ]
 
 # Montage résilient du pipeline Gen3 sous un préfixe versionné distinct,

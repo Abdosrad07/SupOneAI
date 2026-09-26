@@ -10,6 +10,12 @@ import {
   resolveServerStatus,
 } from '../api/client';
 
+/**
+ * Référence module partagée : permet au bouton « Réessayer » d'une bulle
+ * d'erreur de relancer une question sans propager un callback dans l'arbre.
+ */
+export const chatActionsRef = { current: null };
+
 const HEALTH_POLL_MS = 25000;
 const LOCAL_HISTORY_KEY = 'supone-history';
 const MAX_LOCAL_HISTORY = 50;
@@ -399,7 +405,8 @@ export function useChat() {
                   status: 'error',
                   statusLabel: null,
                   content:
-                    'Impossible de joindre le serveur. Vérifiez que le backend tourne sur le port 8001.',
+                    "Impossible de joindre le serveur. Vérifiez votre connexion internet, puis réessayez.",
+                  userQuestion: msg.userQuestion,
                 }
               : msg
           )
@@ -421,6 +428,11 @@ export function useChat() {
       updateLocalHistoryEntry,
     ]
   );
+
+  // Expose sendMessage au niveau module (bouton « Réessayer » des erreurs)
+  useEffect(() => {
+    chatActionsRef.current = { sendMessage };
+  }, [sendMessage]);
 
   // ── Chargement d'un thread existant ─────────────────────────────────────
 

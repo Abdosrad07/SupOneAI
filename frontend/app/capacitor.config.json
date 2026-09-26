@@ -5,7 +5,7 @@
   "server": {
     "androidScheme": "https",
     "cleartext": true,
-    "allowNavigation": ["https://*.railway.app", "http://10.0.2.2:*"]
+    "allowNavigation": ["https://*.e2b.app", "https://*.railway.app", "http://10.0.2.2:*"]
   },
   "android": {
     "allowMixedContent": true,
@@ -16,13 +16,13 @@
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,
-      "backgroundColor": "#171717",
+      "backgroundColor": "#1a3a84",
       "androidSplashResourceName": "splash",
       "splashImmersive": true
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#171717",
+      "backgroundColor": "#1a3a84",
       "overlaysWebView": false
     },
     "Keyboard": {

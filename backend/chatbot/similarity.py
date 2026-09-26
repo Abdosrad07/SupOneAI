@@ -37,6 +37,7 @@ from django.db import models
 from django.db.models import Count, Sum
 from faq.models import FAQ, FAQVector, Category
 from chatbot.vectorization import compute_tfidf_vector
+from chatbot.vector_index import refresh_row as _refresh_index_row
 from typing import List, Dict, Tuple, Optional
 
 logger = logging.getLogger(__name__)
@@ -95,6 +96,22 @@ CONVERSATIONAL_RULES = load_conversational_rules()
 # ═══════════════════════════════════════════════════════════════════════
 # UTILITAIRES
 # ═══════════════════════════════════════════════════════════════════════
+
+def vector_index_search(user_vec: np.ndarray, user_norm: float, top_k: int = 3,
+                        category_id: Optional[int] = None) -> List[Tuple[int, float]]:
+    """Recherche via l'index creux en mémoire (chatbot.vector_index)."""
+    from chatbot import vector_index
+
+    hits = vector_index.search(user_vec, user_norm, top_k=top_k)
+    if not category_id:
+        return hits
+
+    # Filtre par catégorie (l'index couvre toutes les FAQs actives)
+    active_ids = set(
+        FAQ.objects.filter(category_id=category_id, is_active=True).values_list('id', flat=True)
+    )
+    return [(faq_id, score) for faq_id, score in hits if faq_id in active_ids]
+
 
 def compute_similarity_batch(user_vec: np.ndarray, 
                              user_norm: float,
@@ -201,24 +218,15 @@ def get_categories_by_popularity():
 def search_in_category(category: Category, user_vec: np.ndarray, user_norm: float,
                       top_k: int = 3) -> Tuple[List[Tuple[FAQ, float]], float]:
     """
-    Rechercher dans une catégorie spécifique.
+    Rechercher dans une catégorie spécifique (via l'index en mémoire).
     """
-    category_vectors = FAQVector.objects.filter(
-        faq__category=category,
-        faq__is_active=True
-    ).select_related('faq').only(
-        'tfidf_vector', 'norm',
-        'faq__id', 'faq__question', 'faq__answer', 'faq__popularity'
-    )
-    
-    if not category_vectors.exists():
+    hits = vector_index_search(user_vec, user_norm, top_k=top_k * 50, category_id=category.id)
+    if not hits:
         return [], 0.0
-    
-    results = compute_similarity_batch(user_vec, user_norm, list(category_vectors))
-    
+    faq_map = FAQ.objects.in_bulk([h[0] for h in hits])
+    results = [(faq_map[h[0]], h[1]) for h in hits if h[0] in faq_map]
     if not results:
         return [], 0.0
-    
     best_score = results[0][1]
     return results[:top_k], best_score
 
@@ -226,84 +234,16 @@ def search_in_category(category: Category, user_vec: np.ndarray, user_norm: floa
 def search_by_popularity_with_cache(user_vec: np.ndarray, user_norm: float,
                                     top_k: int = 3) -> Optional[List[Dict]]:
     """
-    NIVEAU 1: Recherche par catégories populaires avec cache.
+    NIVEAU 1: Recherche via l'index en mémoire (remplace le scan catégories,
+    qui relisait des milliers de vecteurs JSON denses à chaque requête).
+    Conservée pour compatibilité avec l'architecture décrite dans la doc.
     """
-    global _CATEGORY_CACHE
-    
-    logger.debug(f"[Similarity L1] Recherche par catégories populaires...")
-    
-    best_results = None
-    best_score = 0.0
-    best_category = None
-    
-    categories = get_categories_by_popularity()
-    
-    if not categories:
-        logger.debug("[Similarity L1] Aucune catégorie active trouvée")
+    hits = vector_index_search(user_vec, user_norm, top_k)
+    if not hits:
         return None
-    
-    # 1. D'ABORD: Vérifier le cache
-    if _CATEGORY_CACHE['category_id']:
-        logger.debug(f"[Similarity L1] Vérification cache: '{_CATEGORY_CACHE['category_name']}'")
-        
-        try:
-            cached_category = Category.objects.get(id=_CATEGORY_CACHE['category_id'])
-            results, score = search_in_category(cached_category, user_vec, user_norm, top_k)
-            
-            if score > 0:
-                logger.debug(f"[Similarity L1] Cache: score={score:.3f}")
-                best_results = results
-                best_score = score
-                best_category = cached_category
-                
-                if score >= GOOD_SCORE_THRESHOLD:
-                    logger.debug(f"[Similarity L1] TROUVÉ dans cache (score ≥ {GOOD_SCORE_THRESHOLD})")
-                    return [{'faq': faq, 'score': s} for faq, s in best_results]
-        
-        except Category.DoesNotExist:
-            logger.debug("[Similarity L1] Catégorie en cache n'existe plus")
-            _CATEGORY_CACHE = {'category_id': None, 'category_name': None, 'last_score': 0.0}
-    
-    # 2. ENSUITE: Parcourir catégories par popularité
-    logger.debug(f"[Similarity L1] Traitement de {len(categories)} catégories...")
-    
-    for category in categories:
-        if _CATEGORY_CACHE['category_id'] == category.id:
-            continue
-        
-        logger.debug(f"[Similarity L1] Catégorie: '{category.name}'")
-        results, score = search_in_category(category, user_vec, user_norm, top_k)
-        
-        if score == 0:
-            break
-        
-        logger.debug(f"[Similarity L1] Score: {score:.3f}")
-        
-        if score > best_score:
-            best_results = results
-            best_score = score
-            best_category = category
-            
-            if score >= GOOD_SCORE_THRESHOLD:
-                logger.debug(f"[Similarity L1] TROUVÉ (score ≥ {GOOD_SCORE_THRESHOLD})")
-                break
-    
-    # 3. Mettre à jour le cache
-    if best_category:
-        _CATEGORY_CACHE = {
-            'category_id': best_category.id,
-            'category_name': best_category.name,
-            'last_score': best_score
-        }
-        logger.debug(f"[Similarity L1] Cache mis à jour: '{best_category.name}' (score: {best_score:.3f})")
-    
-    # 4. Retourner meilleur résultat trouvé
-    if best_results and best_score > 0:
-        logger.debug(f"[Similarity L1] Meilleur résultat: {best_score:.3f} dans '{best_category.name}'")
-        return [{'faq': faq, 'score': s} for faq, s in best_results]
-    
-    logger.debug("[Similarity L1] Aucun résultat trouvé")
-    return None
+    faq_map = FAQ.objects.in_bulk([h[0] for h in hits])
+    results = [{'faq': faq_map[h[0]], 'score': h[1]} for h in hits if h[0] in faq_map]
+    return results or None
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -313,43 +253,13 @@ def search_by_popularity_with_cache(user_vec: np.ndarray, user_norm: float,
 def search_fallback_global(user_vec: np.ndarray, user_norm: float,
                           top_k: int = 3) -> List[Dict]:
     """
-    NIVEAU 2: Fallback - recherche dans TOUTES les catégories.
+    NIVEAU 2: Fallback global via l'index en mémoire.
     """
-    logger.debug(f"[Similarity L2] Fallback global...")
-    
-    all_vectors = FAQVector.objects.filter(
-        faq__is_active=True
-    ).select_related('faq', 'faq__category').only(
-        'tfidf_vector', 'norm',
-        'faq__id', 'faq__question', 'faq__answer', 'faq__category__name'
-    )
-    
-    # Compter une seule fois au lieu de 3 queries séparées
-    total = all_vectors.count()
-    if total == 0:
-        logger.debug("[Similarity L2] Aucune FAQ active")
+    hits = vector_index_search(user_vec, user_norm, top_k)
+    if not hits:
         return []
-    
-    logger.debug(f"[Similarity L2] Recherche dans {total} FAQs...")
-    
-    batch_size = 500
-    best_results = []
-    best_score = 0.0
-    
-    for i in range(0, total, batch_size):
-        batch = list(all_vectors[i:i+batch_size])
-        results = compute_similarity_batch(user_vec, user_norm, batch)
-        
-        if results and results[0][1] > best_score:
-            best_results = results[:top_k]
-            best_score = results[0][1]
-    
-    if best_results:
-        logger.debug(f"[Similarity L2] Meilleur score global: {best_score:.3f}")
-        return [{'faq': faq, 'score': s} for faq, s in best_results]
-    
-    logger.debug("[Similarity L2] Aucun résultat trouvé")
-    return []
+    faq_map = FAQ.objects.in_bulk([h[0] for h in hits])
+    return [{'faq': faq_map[h[0]], 'score': h[1]} for h in hits if h[0] in faq_map]
 
 
 # ═══════════════════════════════════════════════════════════════════════

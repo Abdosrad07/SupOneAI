@@ -7,8 +7,8 @@ android {
         applicationId "com.supptic.suponeai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 3
+        versionName "1.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,12 +16,32 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            // Keystore commité dans le dépôt (keystore de l'équipe).
+            // Surcharge possible : variables SUPONE_RELEASE_* ou injections
+            // Gradle -Pandroid.injected.signing.* (CI, Android Studio).
+            def storeFileProp = System.getenv("SUPONE_RELEASE_STORE_FILE")
+                ?: (project.findProperty("SUPONE_RELEASE_STORE_FILE") ?: "my-release-key.jks")
+            def storeFileDir = file(storeFileProp)
+            if (!storeFileDir.exists()) {
+                storeFileDir = file("../" + storeFileProp)
+            }
+            storeFile storeFileDir
+            storePassword System.getenv("SUPONE_RELEASE_STORE_PASSWORD")
+                ?: (project.findProperty("SUPONE_RELEASE_STORE_PASSWORD") ?: "supone2026")
+            keyAlias System.getenv("SUPONE_RELEASE_KEY_ALIAS")
+                ?: (project.findProperty("SUPONE_RELEASE_KEY_ALIAS") ?: "supone")
+            keyPassword System.getenv("SUPONE_RELEASE_KEY_PASSWORD")
+                ?: (project.findProperty("SUPONE_RELEASE_KEY_PASSWORD") ?: "supone2026")
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
         debug {
             minifyEnabled false

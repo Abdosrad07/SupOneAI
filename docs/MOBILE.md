@@ -35,6 +35,7 @@ L’APK embarque l’interface React (fil centré, bulles utilisateur bleues, th
 - Bouton soleil / lune dans l’en-tête
 - Préférence mémorisée (`localStorage` : `supone-theme`)
 - Sur Android : barre de statut synchronisée avec le thème (`nativeChrome.js`)
+- Couleurs de marque : bleu institutionnel SUP'PTIC `#1a3a84` (launcher, splash, barre de statut)
 
 ### Comportements natifs
 
@@ -85,9 +86,11 @@ notepad .env
 
 | Scénario | `VITE_API_URL` |
 |----------|----------------|
-| Téléphone réel (recommandé) | `https://VOTRE-SERVICE.up.railway.app` |
+| **Backend déployé (défaut)** | `https://8000-izlz3lbo7ozzarq81pob2.e2b.app` |
 | Émulateur + backend local PC | `http://10.0.2.2:8001` |
 | Téléphone + PC même Wi-Fi | `http://192.168.x.x:8001` (IP LAN du PC) |
+
+> Sans `VITE_API_URL`, l'APK utilise `DEFAULT_API_URL` (backend déployé) défini dans `src/api/client.js`.
 
 **Important :** `localhost` et `127.0.0.1` ne fonctionnent **pas** depuis un téléphone physique. Le trafic HTTP en clair est autorisé (`usesCleartextTraffic`, `network_security_config.xml`).
 
@@ -209,6 +212,7 @@ frontend/app/
 | « Serveur inaccessible » | Mauvaise `VITE_API_URL` ou backend arrêté | Vérifier `.env`, rebuild, `curl` health |
 | Pas de réponse Gen3 | Index / clé API absents | `python manage.py setup_gen3` sur le serveur |
 | `phase1: indexing_required` | Vecteurs FAQ non calculés | `python manage.py rebuild_vectors` |
+| Réponses lentes (>10 s) | Index mémoire pas encore chargé | Réessayer (chargement ~1 s au 1er appel) |
 | Build Java échoue | JDK 8/17 ou absent | Installer JDK **21**, `JAVA_HOME` |
 | Gradle SDK manquant | Platform 35 non installé | Android Studio → SDK Manager |
 | CORS en production | Origine non autorisée | Ajouter domaine dans `CORS_ALLOWED_ORIGINS` |

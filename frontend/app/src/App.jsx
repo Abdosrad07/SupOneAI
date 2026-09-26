@@ -1,9 +1,12 @@
 import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useChat } from './hooks/useChat'
+import { useChat, chatActionsRef } from './hooks/useChat'
 import { useTheme } from './hooks/useTheme'
 import { usePwaInstall } from './hooks/usePwaInstall'
 import { useNativeKeyboard } from './hooks/useNativeKeyboard'
+import { apiLogin, apiRegister, apiLogout, validateStoredAuth } from './api/client'
+import { haptic } from './utils/haptics'
+import suppticLogo from './assets/supptic-logo.png'
 
 const isNative = Capacitor.isNativePlatform()
 
@@ -147,11 +150,22 @@ const IcoChevDown = () => <Svg size={16}>{stroke('M6 9l6 6 6-6', 1.5)}</Svg>
 const IcoPlus = () => <Svg size={16}>{stroke('M12 5v14M5 12h14', 1.5)}</Svg>
 const IcoSidebar = () => <Svg size={18}>{stroke('M3 12h18M3 6h18M3 18h18', 1.5)}</Svg>
 const IcoMenu = () => <Svg size={20}>{stroke('M4 6h16M4 12h16M4 18h16', 1.5)}</Svg>
-const IcoSparkles = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-    <path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5L12 2zM5 16l.8 2.2L8 19l-2.2.8L5 22l-.8-2.2L2 19l2.2-.8L5 16zM19 15l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8L16 18l1.8-.6.6-1.4z"/>
-  </svg>
-)
+/** Logo institutionnel SUP'PTIC (rond, assorti au launcher Android) */
+function BrandLogo({ size = 28, radius = '50%' }) {
+  return (
+    <img
+      src={suppticLogo}
+      alt=""
+      width={size}
+      height={size}
+      style={{
+        width: size, height: size, borderRadius: radius,
+        objectFit: 'cover', display: 'block', flexShrink: 0,
+        boxShadow: '0 1px 3px rgba(0,0,0,.25)',
+      }}
+    />
+  )
+}
 
 function StatusDot({ status }) {
   const c = { online: '#1a4594', degraded: '#f59e0b', offline: '#ef4444', checking: '#5f7294' }
@@ -195,14 +209,7 @@ function Header({ serverStatus, faqCount, isDark, onToggleTheme, onNewChat, onRe
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{
-            width: 28, height: 28, borderRadius: 6,
-            background: 'var(--accent)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: '#fff',
-          }}>
-            <IcoSparkles />
-          </div>
+          <BrandLogo size={28} />
           <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
             SUP'ONE AI
           </span>
@@ -372,10 +379,10 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
       sub = 'Comment puis-je vous aider ce matin ?'
     } else if (hour >= 12 && hour < 18) {
       t = 'Bonjour'
-      sub = 'En quoi puis-je vous etre utile ?'
+      sub = 'En quoi puis-je vous être utile ?'
     } else if (hour >= 18 && hour < 21) {
       t = 'Bonsoir'
-      sub = 'Je suis la pour vous accompagner.'
+      sub = 'Je suis là pour vous accompagner.'
     } else {
       t = 'Bonne nuit'
       sub = 'Posez votre question, je reste disponible.'
@@ -388,9 +395,9 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
 
   const categories = [
     { icon: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z', label: 'Inscriptions & Admissions', query: 'Comment s\'inscrire a SUPPTIC ?' },
-    { icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', label: 'Programmes & Filieres', query: 'Quelles filieres propose SUPPTIC ?' },
+    { icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', label: 'Programmes & Filières', query: 'Quelles filieres propose SUPPTIC ?' },
     { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', label: 'Examens & Notes', query: 'Quand sont les prochains examens ?' },
-    { icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', label: 'Vie Etudiante', query: 'Comment se passe la vie etudiante a SUPPTIC ?' },
+    { icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', label: 'Vie Étudiante', query: 'Comment se passe la vie etudiante a SUPPTIC ?' },
   ]
 
   return (
@@ -400,12 +407,10 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
       animation: 'fadeIn .5s ease',
     }}>
       <div style={{
-        width: 56, height: 56, borderRadius: 14, marginBottom: 28,
-        background: 'var(--accent)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#fff', boxShadow: '0 4px 20px rgba(26,69,148,.3)',
+        width: 64, height: 64, marginBottom: 28, overflow: 'hidden',
+        boxShadow: '0 4px 20px rgba(26,69,148,.3)',
       }}>
-        <IcoSparkles />
+        <BrandLogo size={64} />
       </div>
 
       <h1 style={{
@@ -418,7 +423,7 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
         {subtitle}
       </p>
       <p style={{ fontSize: 13, color: 'var(--text-tertiary)', maxWidth: 380, lineHeight: 1.5 }}>
-        Posez vos questions sur l'ecole, les programmes, les inscriptions ou la vie etudiante.
+        Posez vos questions sur l'école, les programmes, les inscriptions ou la vie étudiante.
       </p>
 
       {/* Categories */}
@@ -491,7 +496,7 @@ function TypingDots({ label }) {
           }} />
         ))}
       </span>
-      <span>{label || 'Reflexion...'}</span>
+      <span>{label || 'Réflexion…'}</span>
     </div>
   )
 }
@@ -510,7 +515,7 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
     try {
       await onSubmitFeedback({ faqId, feedbackType: type, question: userQuestion, score, comment: extra })
       setVote(type)
-      onToast?.(type === 'positif' ? 'Merci !' : 'Merci, votre retour nous aide a ameliorer.')
+      onToast?.(type === 'positif' ? 'Merci !' : 'Merci, votre retour nous aide à améliorer.')
       setShowForm(false)
     } catch {
       onToast?.("Impossible d'envoyer le feedback")
@@ -540,7 +545,7 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
         }}>
           <textarea
             value={comment} onChange={e => setComment(e.target.value)}
-            placeholder="Dites-nous ce qui pourrait etre ameliore..." rows={2} maxLength={500}
+            placeholder="Dites-nous ce qui pourrait être amélioré…" rows={2} maxLength={500}
             style={{
               width: '100%', padding: '8px 10px', borderRadius: 6,
               border: '1px solid var(--border)', background: 'var(--bg-input)',
@@ -626,6 +631,22 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
         }}>
           <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--error)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Erreur</p>
           <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{message.content}</p>
+          {message.userQuestion && (
+            <button
+              type="button"
+              onClick={() => chatActionsRef.current?.sendMessage(message.userQuestion)}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10,
+                padding: '6px 14px', borderRadius: 6, fontSize: 12.5, fontWeight: 500,
+                background: 'var(--accent)', color: '#fff',
+                transition: 'background var(--t-fast)',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-hover)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'var(--accent)'}
+            >
+              <IcoRefresh /> Réessayer
+            </button>
+          )}
         </div>
       </div>
     )
@@ -641,12 +662,10 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
       animation: 'slideUp .2s ease', padding: '8px 0',
     }}>
       <div style={{
-        width: 28, height: 28, borderRadius: 6, flexShrink: 0,
-        background: 'var(--accent)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#fff', marginTop: 2,
+        width: 28, height: 28, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
+        marginTop: 2, boxShadow: '0 1px 3px rgba(0,0,0,.2)',
       }}>
-        <IcoSparkles />
+        <BrandLogo size={28} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14.5, color: 'var(--text-primary)', lineHeight: 1.7 }}>
@@ -676,15 +695,16 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
                 Suggestions
               </p>
               <ul style={{ paddingLeft: 18, lineHeight: 1.8, listStyleType: 'disc' }}>
-                <li>Precisez votre demande (ex: "frais de scolarite ITT")</li>
+                <li>Précisez votre demande (ex : « frais de scolarité ITT »)</li>
                 <li>Reformulez avec d'autres mots</li>
-                <li>Contactez le secretariat : <a href="mailto:support@e-supptic.cm" style={{ color: 'var(--accent)', textDecoration: 'none' }}>support@e-supptic.cm</a></li>
+                <li>Contactez le secrétariat : <a href="mailto:support@e-supptic.cm" style={{ color: 'var(--accent)', textDecoration: 'none' }}>support@e-supptic.cm</a></li>
               </ul>
             </div>
           )}
         </div>
 
-        {done && message.content && message.mode !== 'low' && (
+        {/* Feedback uniquement sur les réponses FAQ : l'API exige une FAQ résolvable */}
+        {done && message.content && message.mode === 'faq' && (
           <FeedbackBar
             faqId={message.faqId}
             userQuestion={message.userQuestion}
@@ -732,13 +752,16 @@ function Composer({ disabled, onSend, compact }) {
   const submit = useCallback(() => {
     const text = value.trim()
     if (!text || disabled) return
+    haptic('light')
     onSend(text)
     setValue('')
     if (ref.current) ref.current.style.height = 'auto'
   }, [value, disabled, onSend])
 
   const onKey = e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+    // Sur mobile natif, Enter insère un saut de ligne (le bouton envoie) ;
+    // sur web, Enter envoie et Shift+Enter ajoute une ligne.
+    if (e.key === 'Enter' && !e.shiftKey && !isNative) { e.preventDefault(); submit() }
   }
 
   const canSend = value.length > 0 && !disabled
@@ -786,7 +809,7 @@ function Composer({ disabled, onSend, compact }) {
           </button>
         </div>
         <p style={{ fontSize: 11.5, color: 'var(--text-tertiary)', textAlign: 'center', marginTop: 8 }}>
-          SUP'ONE peut faire des erreurs. Verifiez les informations importantes.
+          SUP'ONE peut faire des erreurs. Vérifiez les informations importantes.
         </p>
       </div>
     </div>
@@ -840,13 +863,8 @@ function LoadingScreen() {
       flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       gap: 16, animation: 'fadeIn .4s ease',
     }}>
-      <div style={{
-        width: 32, height: 32, borderRadius: 8,
-        background: 'var(--accent)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#fff',
-      }}>
-        <IcoSparkles />
+      <div style={{ width: 40, height: 40, overflow: 'hidden', borderRadius: '50%', boxShadow: '0 1px 3px rgba(0,0,0,.2)' }}>
+        <BrandLogo size={40} />
       </div>
       <div style={{ textAlign: 'center' }}>
         <p style={{ fontSize: 13, color: 'var(--text-secondary)', fontWeight: 500 }}>Chargement...</p>
@@ -855,26 +873,38 @@ function LoadingScreen() {
   )
 }
 
-function AuthPage({ mode, onSwitch, onLogin }) {
-  const [email, setEmail] = useState('')
+function AuthPage({ mode, onSwitch, onLogin, submitting, serverError }) {
+  const [identifier, setIdentifier] = useState('')
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPwd, setShowPwd] = useState(false)
   const [errors, setErrors] = useState({})
 
   const validate = () => {
     const e = {}
-    if (!email) e.email = "L'email est requis"
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Format invalide"
-    if (mode === 'signup' && !username.trim()) e.username = "Le nom est requis"
+    if (mode === 'signup') {
+      if (!username.trim()) e.username = "Le nom est requis"
+      else if (username.trim().length < 3) e.username = "3 caractères minimum"
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Format invalide"
+    } else if (!identifier.trim()) {
+      e.identifier = "Entrez votre nom ou email"
+    }
     if (!password) e.password = "Le mot de passe est requis"
-    else if (password.length <= 6) e.password = "Plus de 6 caracteres requis"
+    else if (password.length < 6) e.password = "6 caractères minimum"
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
-  const handleSubmit = () => {
-    if (validate()) {
-      onLogin({ username: mode === 'signup' ? username : email.split('@')[0], email })
+  const handleSubmit = (ev) => {
+    ev.preventDefault()
+    if (submitting) return
+    if (!validate()) return
+    haptic('light')
+    if (mode === 'signup') {
+      onLogin({ username: username.trim(), email: email.trim(), password }, 'signup')
+    } else {
+      onLogin({ username: identifier.trim(), password }, 'login')
     }
   }
 
@@ -888,64 +918,101 @@ function AuthPage({ mode, onSwitch, onLogin }) {
   return (
     <div style={{
       flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
-      animation: 'fadeIn .4s ease',
+      animation: 'fadeIn .4s ease', overflowY: 'auto',
     }}>
-      <div style={{ width: '100%', maxWidth: 360, padding: 28, borderRadius: 12, background: 'var(--bg-secondary)', border: '1px solid var(--border-light)' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ width: '100%', maxWidth: 360, padding: 28, borderRadius: 12, background: 'var(--bg-secondary)', border: '1px solid var(--border-light)' }}
+      >
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <div style={{
-            width: 40, height: 40, borderRadius: 8,
-            background: 'var(--accent)', margin: '0 auto 14px',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
-          }}>
-            <IcoSparkles />
+          <div style={{ width: 44, height: 44, margin: '0 auto 14px', overflow: 'hidden', borderRadius: '50%', boxShadow: '0 2px 8px rgba(0,0,0,.15)' }}>
+            <BrandLogo size={44} />
           </div>
-          <h2 style={{ fontSize: 20, fontWeight: 600 }}>{mode === 'login' ? 'Bienvenue' : 'Creer un compte'}</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginTop: 6 }}>Entrez vos informations</p>
+          <h2 style={{ fontSize: 20, fontWeight: 600 }}>{mode === 'login' ? 'Bienvenue' : 'Créer un compte'}</h2>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginTop: 6 }}>
+            {mode === 'login' ? 'Connectez-vous pour retrouver vos discussions' : 'Rejoignez SUP\'ONE AI'}
+          </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <div style={{ position: 'relative' }}>
-              <span style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-tertiary)' }}><IcoMail size={14}/></span>
-              <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} style={inputStyle(errors.email)} />
-            </div>
-            {errors.email && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.email}</p>}
+        {serverError && (
+          <div role="alert" style={{
+            marginBottom: 14, padding: '10px 12px', borderRadius: 8,
+            background: 'var(--error-bg)', border: '1px solid rgba(239,68,68,.25)',
+            fontSize: 12.5, color: 'var(--error)', animation: 'slideDown .2s ease',
+          }}>
+            {serverError}
           </div>
-          {mode === 'signup' && (
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {mode === 'signup' ? (
+            <>
+              <div>
+                <div style={{ position: 'relative' }}>
+                  <span style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-tertiary)' }}><IcoUser size={14}/></span>
+                  <input placeholder="Nom d'utilisateur" value={username} autoComplete="username"
+                    onChange={e => setUsername(e.target.value)} style={inputStyle(errors.username)} />
+                </div>
+                {errors.username && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.username}</p>}
+              </div>
+              <div>
+                <div style={{ position: 'relative' }}>
+                  <span style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-tertiary)' }}><IcoMail size={14}/></span>
+                  <input placeholder="Email (optionnel)" type="email" value={email} autoComplete="email"
+                    onChange={e => setEmail(e.target.value)} style={inputStyle(errors.email)} />
+                </div>
+                {errors.email && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.email}</p>}
+              </div>
+            </>
+          ) : (
             <div>
               <div style={{ position: 'relative' }}>
                 <span style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-tertiary)' }}><IcoUser size={14}/></span>
-                <input placeholder="Nom d'utilisateur" value={username} onChange={e => setUsername(e.target.value)} style={inputStyle(errors.username)} />
+                <input placeholder="Nom d'utilisateur ou email" value={identifier} autoComplete="username"
+                  onChange={e => setIdentifier(e.target.value)} style={inputStyle(errors.identifier)} />
               </div>
-              {errors.username && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.username}</p>}
+              {errors.identifier && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.identifier}</p>}
             </div>
           )}
           <div>
             <div style={{ position: 'relative' }}>
               <span style={{ position: 'absolute', left: 12, top: 11, color: 'var(--text-tertiary)' }}><IcoLock size={14}/></span>
-              <input type="password" placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} style={inputStyle(errors.password)} />
+              <input type={showPwd ? 'text' : 'password'} placeholder="Mot de passe" value={password}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                onChange={e => setPassword(e.target.value)}
+                style={{ ...inputStyle(errors.password), paddingRight: 40 }} />
+              <button type="button" aria-label={showPwd ? 'Masquer' : 'Afficher'}
+                onClick={() => setShowPwd(s => !s)}
+                style={{ position: 'absolute', right: 8, top: 8, padding: 6, color: 'var(--text-tertiary)' }}>
+                <Svg size={16}>{showPwd
+                  ? stroke('M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z', 1.5)
+                  : <><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none"/></>
+                }</Svg>
+              </button>
             </div>
             {errors.password && <p style={{ color: 'var(--error)', fontSize: 12, marginTop: 4, marginLeft: 2 }}>{errors.password}</p>}
           </div>
-          <button onClick={handleSubmit} style={{
+          <button type="submit" disabled={submitting} style={{
             marginTop: 6, padding: '11px', borderRadius: 8,
-            background: 'var(--accent)', color: '#fff', fontWeight: 600, fontSize: 14,
-            transition: 'background var(--t-fast)',
+            background: submitting ? 'var(--bg-tertiary)' : 'var(--accent)',
+            color: submitting ? 'var(--text-tertiary)' : '#fff',
+            fontWeight: 600, fontSize: 14,
+            transition: 'background var(--t-fast)', cursor: submitting ? 'wait' : 'pointer',
           }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-hover)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'var(--accent)'}
+          onMouseEnter={e => { if (!submitting) e.currentTarget.style.background = 'var(--accent-hover)' }}
+          onMouseLeave={e => { if (!submitting) e.currentTarget.style.background = 'var(--accent)' }}
           >
-            {mode === 'login' ? 'Se connecter' : "Creer un compte"}
+            {submitting ? 'Connexion…' : mode === 'login' ? 'Se connecter' : 'Créer un compte'}
           </button>
         </div>
 
         <p style={{ textAlign: 'center', marginTop: 20, fontSize: 13, color: 'var(--text-secondary)' }}>
           {mode === 'login' ? "Pas encore de compte ?" : "Deja un compte ?"}
-          <button onClick={() => { setErrors({}); onSwitch(); }} style={{ color: 'var(--accent)', fontWeight: 600, marginLeft: 4 }}>
+          <button type="button" onClick={() => { setErrors({}); onSwitch(); }} style={{ color: 'var(--accent)', fontWeight: 600, marginLeft: 4 }}>
             {mode === 'login' ? "S'inscrire" : 'Se connecter'}
           </button>
         </p>
-      </div>
+      </form>
     </div>
   )
 }
@@ -959,8 +1026,8 @@ function InstallBanner({ onInstall, onDismiss }) {
       background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
       borderRadius: 8, animation: 'slideDown .25s ease',
     }}>
-      <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0 }}>
-        <IcoSparkles />
+      <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', flexShrink: 0 }}>
+        <BrandLogo size={36} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: 13, fontWeight: 600 }}>Installer SUP'ONE AI</p>
@@ -984,10 +1051,10 @@ function OfflineBanner({ onRetry, retrying }) {
       <IcoWifiOff />
       <div style={{ flex: 1 }}>
         <p style={{ fontSize: 13, fontWeight: 600 }}>Serveur inaccessible</p>
-        <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 1 }}>Verifiez votre connexion</p>
+        <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 1 }}>Vérifiez votre connexion</p>
       </div>
       <button onClick={onRetry} disabled={retrying} style={{ padding: '6px 12px', borderRadius: 6, background: 'var(--error)', color: '#fff', fontSize: 12.5, fontWeight: 500, opacity: retrying ? 0.6 : 1 }}>
-        {retrying ? '...' : 'Reessayer'}
+        {retrying ? '…' : 'Réessayer'}
       </button>
     </div>
   )
@@ -1031,15 +1098,15 @@ function AboutModal({ open, onClose }) {
         </button>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
           <div style={{
-            width: 40, height: 40, borderRadius: 8, marginBottom: 14,
-            background: 'var(--accent)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#fff',
+            width: 40, height: 40, borderRadius: '50%', marginBottom: 14, overflow: 'hidden',
+            display: 'inline-block', boxShadow: '0 2px 8px rgba(0,0,0,.15)',
           }}>
-            <IcoSparkles />
+            <BrandLogo size={40} />
           </div>
           <h2 style={{ fontSize: 18, fontWeight: 600 }}>SUP'ONE AI</h2>
         </div>
         <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
-          Assistant virtuel intelligent pour SUP'PTIC. Developpe par l'equipe SUP'ONE.
+          Assistant virtuel intelligent pour SUP'PTIC. Développé par l'équipe SUP'ONE.
         </p>
         <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
           {renderMd("**Version :** 2.0")}
@@ -1105,7 +1172,7 @@ function ProfileModal({ open, onClose, user, onLogout, onSave }) {
             <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginTop: 4, marginBottom: 20 }}>{user.email}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <button onClick={() => setEditing(true)} style={{ padding: '10px', borderRadius: 8, background: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', fontWeight: 500, fontSize: 13 }}>Modifier le profil</button>
-              <button onClick={() => { onLogout(); onClose(); }} style={{ padding: '10px', borderRadius: 8, background: 'var(--error-bg)', color: 'var(--error)', fontWeight: 500, fontSize: 13 }}>Deconnexion</button>
+              <button onClick={() => { onLogout(); onClose(); }} style={{ padding: '10px', borderRadius: 8, background: 'var(--error-bg)', color: 'var(--error)', fontWeight: 500, fontSize: 13 }}>Déconnexion</button>
             </div>
           </>
         ) : (
@@ -1158,7 +1225,7 @@ function UserAvatarButton({ user, onProfileClick, onLogout }) {
           <button onClick={() => { onLogout(); setShow(false) }} style={{ width: '100%', textAlign: 'left', padding: '8px 12px', fontSize: 13, color: 'var(--error)', background: 'transparent' }}
             onMouseEnter={e => e.currentTarget.style.background = 'var(--error-bg)'}
             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >Deconnexion</button>
+          >Déconnexion</button>
         </div>
       )}
     </div>
@@ -1173,6 +1240,7 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false)
   const [user, setUser] = useState(null)
   const [authView, setAuthView] = useState(null)
+  const [authError, setAuthError] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
@@ -1181,43 +1249,40 @@ export default function App() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      try {
-        const savedUser = localStorage.getItem('supone-user')
-        const savedToken = localStorage.getItem('supone-token')
-        if (cancelled) return
-        if (savedUser && savedToken) {
-          setIsAuthenticating(true)
-          setTimeout(() => {
-            if (cancelled) return
-            try { setUser(JSON.parse(savedUser)); chat.refreshHistory() } catch { handleLogout() } finally { setIsAuthenticating(false) }
-          }, 800)
-        }
-      } catch {}
+      // Validation réelle du token stocké auprès du backend (/api/auth/me/)
+      const validUser = await validateStoredAuth()
+      if (cancelled) return
+      if (validUser) {
+        setUser(validUser)
+        chat.refreshHistory()
+      }
     })()
     return () => { cancelled = true }
   }, [])
 
   useNativeKeyboard()
 
-  const handleLogin = (userData) => {
+  const handleLogin = async (credentials, mode) => {
     setIsAuthenticating(true)
-    setTimeout(async () => {
+    setAuthError(null)
+    try {
+      const userData = mode === 'signup'
+        ? await apiRegister(credentials)
+        : await apiLogin(credentials)
       setUser(userData)
-      try {
-        localStorage.setItem('supone-token', 'sk_live_' + Math.random().toString(36).substr(2))
-        localStorage.setItem('supone-user', JSON.stringify(userData))
-      } catch {}
       setAuthView(null)
-      setIsAuthenticating(false)
       chat.showToastMsg(`Bienvenue ${userData.username} !`)
       chat.refreshHistory()
-    }, 800)
+    } catch (e) {
+      setAuthError(e.message || 'Une erreur est survenue')
+    } finally {
+      setIsAuthenticating(false)
+    }
   }
 
   const handleLogout = () => {
+    apiLogout()
     setUser(null)
-    localStorage.removeItem('supone-token')
-    localStorage.removeItem('supone-user')
     chat.resetChat()
   }
 
@@ -1225,7 +1290,7 @@ export default function App() {
     setRefreshing(true)
     await chat.refreshHealth()
     setRefreshing(false)
-    if (chat.online) chat.showToastMsg('Connexion restauree')
+    if (chat.online) chat.showToastMsg('Connexion restaurée')
   }, [chat])
 
   const handleScroll = () => {
@@ -1237,7 +1302,7 @@ export default function App() {
 
   const handleInstall = async () => {
     const ok = await pwa.install()
-    if (ok) chat.showToastMsg('Installe !')
+    if (ok) chat.showToastMsg('Installée !')
   }
 
   const theme = isDark ? 'dark' : 'light'
@@ -1282,7 +1347,13 @@ export default function App() {
         {isAuthenticating ? (
           <LoadingScreen />
         ) : authView ? (
-          <AuthPage mode={authView} onSwitch={() => setAuthView(authView === 'login' ? 'signup' : 'login')} onLogin={handleLogin} />
+          <AuthPage
+            mode={authView}
+            submitting={isAuthenticating}
+            serverError={authError}
+            onSwitch={() => { setAuthError(null); setAuthView(authView === 'login' ? 'signup' : 'login') }}
+            onLogin={handleLogin}
+          />
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, animation: 'fadeIn .3s ease' }}>
             <main
