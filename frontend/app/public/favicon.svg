@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563eb"/>
+      <stop offset="100%" style="stop-color:#1a4594"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="24" cy="24" r="22" fill="url(#bg)"/>
+
+  <!-- Speech bubble -->
+  <path d="M12 14 C12 11 14 9 17 9 L31 9 C34 9 36 11 36 14 L36 25 C36 28 34 30 31 30 L21 30 L18 33 L18.3 30 L17 30 C14 30 12 28 12 25 Z"
+        fill="rgba(255,255,255,0.95)" rx="3"/>
+
+  <!-- Dots -->
+  <circle cx="19" cy="19.5" r="1.8" fill="#1a4594" opacity="0.9"/>
+  <circle cx="24" cy="19.5" r="1.8" fill="#2563eb" opacity="0.75"/>
+  <circle cx="29" cy="19.5" r="1.8" fill="#60a5fa" opacity="0.55"/>
+
+  <!-- Sparkle -->
+  <path d="M35 11 L36.2 13.8 L39 15 L36.2 16.2 L35 19 L33.8 16.2 L31 15 L33.8 13.8 Z" fill="#60a5fa" opacity="0.8"/>
+</svg>

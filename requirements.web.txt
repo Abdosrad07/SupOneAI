@@ -1,0 +1,22 @@
+# ============================================================================
+# Dépendances backend "web" (Phase 1 TF-IDF) — profil léger pour la preview
+# ============================================================================
+# Le fichier canonique (requirements.txt) embarque en plus le moteur RAG Gen3
+# (sentence-transformers, faiss-cpu, torch) : volumineux et inutile pour servir
+# l'API Phase 1 utilisée par l'application mobile. Les routes Gen3 ne sont pas
+# montées si ces bibliothèques sont absentes (comportement prévu par le code).
+#
+# Usage : python3 -m venv .venv && .venv/bin/pip install -r requirements.web.txt
+
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+gunicorn==23.0.0
+whitenoise==6.6.0
+dj-database-url==2.1.0
+python-dotenv==1.0.1
+scikit-learn==1.5.2
+scipy
+numpy
+spacy==3.8.11
+fr_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl

@@ -34,6 +34,14 @@
 </head>
 
 <body>
+    <!-- Splash Page Initiale -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <img src="icone.png" alt="Sup'One Logo" class="splash-logo">
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
     <!-- Bannière d'installation PWA -->
     <div id="install-banner" class="install-banner">
         <!-- 1. Bouton X pour fermer -->
@@ -162,6 +170,22 @@
         </div>
     </div>
 
+    <!-- Sidebar for Conversation History -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="icon-btn" id="close-sidebar"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <button class="new-chat-btn" id="sidebar-new-chat"><i class="bi bi-plus-lg"></i> New Chat</button>
+        <button class="delete-history-btn" id="delete-history-btn" style="color: #ef4444; margin: 10px 10px 0; padding: 10px; font-size: 0.9rem; text-align: left; width: calc(100% - 20px); border-radius: 8px; cursor: pointer; transition: background 0.2s;">
+            <i class="bi bi-trash"></i> Supprimer l'historique
+        </button>
+        <div class="history-list" id="history-list"></div>
+        <div class="user-profile-section">
+            <div class="avatar">JS</div>
+            <div class="user-name">John Student</div>
+        </div>
+    </aside>
+
     <div class="chat-container">
         <!-- En-tête moderne -->
         <header class="chat-header">
@@ -177,6 +201,10 @@
                     </div>
                 </div>
                 <div class="controls">
+                    <button class="menu-btn" id="menu-btn"><i class="bi bi-list"></i></button>
+                    <button class="new-chat-btn" id="new-chat-btn" aria-label="Nouvelle conversation" title="Nouvelle conversation">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
                     <button class="profile-btn" id="profile-toggle" aria-label="Profil utilisateur">
                         <i class="bi bi-person-circle"></i>
                     </button>
@@ -187,8 +215,10 @@
         <!-- Zone de conversation -->
         <main class="chat-body" id="thread" aria-live="polite">
             <div class="welcome-message" id="welcome-section">
+                <div class="welcome-icon"><i class="bi bi-chat-heart-fill"></i></div>
                 <h2>Bienvenue sur SUP'ONE AI</h2>
-                <p>Posez vos questions sur la FAQ de l'établissement</p>
+                <p>Votre assistant pour l'histoire, les admissions, la vie étudiante et bien plus.</p>
+                <h2>Comment puis-je vous aider aujourd'hui ?</h2>
             </div>
 
             <!-- Suggestions dynamiques (chargées depuis l'API) -->
@@ -197,18 +227,49 @@
             </div>
         </main>
 
+        <!-- Écran Offline Dédié (ne décale pas l'UI) -->
+        <div class="offline-screen" id="offline-screen" style="display:none;">
+            <div class="offline-content">
+                <i class="bi bi-wifi-off" style="font-size: 3rem;"></i>
+                <h1>Connexion perdue</h1>
+                <p>Veuillez vérifier votre accès internet.</p>
+                <button class="btn-retry" onclick="window.location.reload()">
+                    <i class="bi bi-arrow-clockwise"></i> Réessayer
+                </button>
+            </div>
+        </div>
+
+        <!-- Bouton retour en bas de conversation -->
+        <button id="scroll-bottom-btn" class="scroll-bottom-btn" aria-label="Aller en bas" hidden>
+            <i class="bi bi-arrow-down"></i>
+        </button>
+
         <!-- Zone de saisie -->
         <footer class="chat-footer">
             <form id="composer" class="input-group-custom" autocomplete="off">
-                <input id="input" type="text" placeholder="Tapez votre question ici..." maxlength="500" />
+                <input id="input" type="text" placeholder="Posez votre question sur SUP'ONE..." maxlength="500" aria-label="Votre question" />
                 <button type="submit" id="send" class="send-btn" aria-label="Envoyer">
                     <i class="bi bi-send-fill"></i>
                 </button>
             </form>
+            <div class="input-meta">
+                <span id="char-counter" class="char-counter">0 / 500</span>
+                <span id="pipeline-badge" class="pipeline-badge">Phase 1</span>
+            </div>
         </footer>
 
         <!-- Toast de notification -->
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Section de statistiques (pour vérifier les feedbacks) -->
+    <div id="stats-container" class="stats-container" style="display: none;">
+        <button id="show-stats-btn" class="stats-toggle">📊 Statistiques</button>
+        <div id="stats-panel" class="stats-panel">
+            <h3>Statistiques des FAQs</h3>
+            <button id="close-stats" class="close-btn">✕</button>
+            <div id="stats-content"></div>
+        </div>
     </div>
 
     <!-- Scripts -->

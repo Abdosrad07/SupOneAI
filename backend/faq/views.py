@@ -18,7 +18,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.shortcuts import get_object_or_404
 
-from faq.models import Category, FAQ, Feedback
+from faq.models import Category, FAQ, FAQVector, Feedback
 from faq.serializers import (
     CategorySerializer,
     FAQSerializer,
@@ -28,6 +28,55 @@ from faq.serializers import (
     ChatbotResponseSerializer,
 )
 from chatbot.utils import find_best_faq
+
+
+@api_view(['GET'])
+def health_check(request):
+    """
+    GET /api/health/ — État du backend pour le frontend (connexion, FAQ, Gen3).
+    """
+    from django.db import connection
+
+    db_ok = True
+    try:
+        connection.ensure_connection()
+    except Exception:
+        db_ok = False
+
+    faq_count = FAQ.objects.filter(is_active=True).count()
+    vector_count = FAQVector.objects.count()
+    phase1_ready = faq_count > 0 and vector_count >= faq_count
+
+    gen3_available = False
+    pipeline_info = None
+    try:
+        from chatbot.engine.rag_pipeline import health as pipeline_health
+        pipeline_info = pipeline_health()
+        gen3_available = bool(
+            pipeline_info.get('ready') or pipeline_info.get('faiss_loaded')
+        )
+    except Exception:
+        pass
+
+    overall = 'ok' if db_ok and phase1_ready else ('degraded' if db_ok else 'error')
+
+    return Response({
+        'status': overall,
+        'database': db_ok,
+        'faq_count': faq_count,
+        'vector_count': vector_count,
+        'phase1': 'ready' if phase1_ready else ('empty' if faq_count == 0 else 'indexing_required'),
+        'gen3': {
+            'available': gen3_available,
+            'pipeline': pipeline_info,
+        },
+        'endpoints': {
+            'ask': '/api/chatbot/ask/',
+            'health': '/api/health/',
+            'stats': '/api/stats/',
+            'ask_v2': '/api/v2/chatbot/ask/',
+        },
+    })
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -128,7 +177,7 @@ class ChatbotAskViewSet(viewsets.ViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         
         question = serializer.validated_data['question']
-        top_k = serializer.validated_data.get('top_k', 1)
+        top_k = serializer.validated_data.get('top_k', 3)
         
         # ===== 1. Vérifier le cache =====
         import hashlib
@@ -139,7 +188,7 @@ class ChatbotAskViewSet(viewsets.ViewSet):
         
         # ===== 2. Recherche TF-IDF =====
         try:
-            faq_results = find_best_faq(question, top_k=top_k)
+            faq_results = find_best_faq(question, top_k=top_k, min_score=0.52)
         except Exception as e:
             return Response(
                 {'error': f'Erreur lors de la recherche : {str(e)}'},
@@ -186,10 +235,36 @@ class ChatbotAskViewSet(viewsets.ViewSet):
         return Response(response_serializer.data, status=status.HTTP_200_OK)
 
 
+@api_view(['GET'])
+def faq_stats(request):
+    """GET /api/stats/ - FAQ par taux de satisfaction (count = feedbacks positifs)"""
+    stats = FAQ.objects.annotate(
+        avg_satisfaction=Avg('feedback__score_similarite'),
+        positive_feedbacks=Count('feedback', filter=Q(feedback__feedback_type='positif'))
+    ).order_by('-avg_satisfaction')
+    data = []
+    for item in stats:
+        data.append({
+            "id": item.id,
+            "question": item.question,
+            "avg_score": round((item.avg_satisfaction or 0), 4),
+            "count": item.positive_feedbacks
+        })
+    return Response(data)
+
+
+@api_view(['GET'])
+def category_stats(request):
+    """GET /api/stats/categories/ - Répartition par catégorie"""
+    categories = Category.objects.annotate(faq_count=Count('faq'))
+    data = [{"name": cat.name, "count": cat.faq_count} for cat in categories]
+    return Response(data)
+
+
 class FeedbackViewSet(viewsets.ModelViewSet):
     """
     ViewSet pour les feedbacks utilisateurs.
-    
+
     Endpoints:
     - GET /api/feedback/ : lister feedbacks (admin)
     - POST /api/feedback/ : créer feedback
@@ -197,33 +272,6 @@ class FeedbackViewSet(viewsets.ModelViewSet):
     queryset = Feedback.objects.all().select_related('user', 'faq')
     serializer_class = FeedbackSerializer
 
-    @api_view(['GET'])
-    def faq_stats(request):
-        """GET /api/stats/ - FAQ par taux de satisfaction (count = feedbacks positifs)"""
-        # Calcul de la moyenne des scores et compte des feedbacks POSITIFS
-        stats = FAQ.objects.annotate(
-            avg_satisfaction=Avg('feedback__score_similarite'),
-            positive_feedbacks=Count('feedback', filter=Q(feedback__feedback_type='positif'))
-        ).order_by('-avg_satisfaction')
-        data = []
-        for item in stats:
-            data.append({
-                "id": item.id,
-                "question": item.question,
-                "avg_score": round((item.avg_satisfaction or 0), 4),
-                "count": item.positive_feedbacks
-            })
-        return Response(data)
-    
-    @api_view(['GET'])
-    def category_stats(request):
-        """GET /api/stats/categories/ - Répartition par catégorie"""
-        categories = Category.objects.annotate(faq_count=Count('faq'))
-        serializer = CategorySerializer(categories, many=True)
-        # On adapte le format pour inclure le compte
-        data = [{"name": cat.name, "count": cat.faq_count} for cat in categories]
-        return Response(data)
-    
     def get_permissions(self):
         """POST public pour créer feedback; GET restreint."""
         if self.request.method == 'POST':
@@ -236,18 +284,12 @@ class FeedbackViewSet(viewsets.ModelViewSet):
         """Assigner l'utilisateur courant ou anonyme selon l'authentification."""
         from django.contrib.auth import get_user_model
         User = get_user_model()
-        
+
         if self.request.user and self.request.user.is_authenticated:
-            # Utilisateur authentifié
             serializer.save(user=self.request.user)
         else:
-            # Utilisateur anonyme : créer/récupérer un user anonyme
-            try:
-                anon_user = User.objects.get(username='anonymous')
-            except User.DoesNotExist:
-                anon_user = User.objects.create_user(
-                    username='anonymous',
-                    email='anonymous@chatbot.local',
-                    password='anonymous'
-                )
+            anon_user, _ = User.objects.get_or_create(
+                username='anonymous',
+                defaults={'email': 'anonymous@chatbot.local'},
+            )
             serializer.save(user=anon_user)

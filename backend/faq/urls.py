@@ -16,6 +16,9 @@ from faq.views import (
     FAQViewSet,
     ChatbotAskViewSet,
     FeedbackViewSet,
+    health_check,
+    faq_stats,
+    category_stats,
 )
 
 # Initialiser le router DRF
@@ -30,6 +33,7 @@ router.register(r'chatbot', ChatbotAskViewSet, basename='chatbot')
 # URLs patterns
 urlpatterns = [
     path('', include(router.urls)),
-    path('stats/', FeedbackViewSet.faq_stats, name='faq-stats'),
-    path('stats/categories/', FeedbackViewSet.category_stats, name='category-stats'),
+    path('health/', health_check, name='api-health'),
+    path('stats/', faq_stats, name='faq-stats'),
+    path('stats/categories/', category_stats, name='category-stats'),
 ]
