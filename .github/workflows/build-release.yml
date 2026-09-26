@@ -59,8 +59,16 @@ jobs:
               -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           else
-            echo "No CI keystore secrets: signing with the committed keystore (build.gradle defaults)"
-            ./gradlew assembleRelease
+            echo "No CI keystore secrets: generating an ephemeral signing key"
+            keytool -genkeypair -v -keystore ci-release-key.jks \
+              -storepass supone-ci-2026 -keypass supone-ci-2026 \
+              -alias supone-ci -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=SupOne AI, OU=Club Informatique, O=SUP'PTIC, L=Yaounde, C=CM"
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$(pwd)/ci-release-key.jks" \
+              -Pandroid.injected.signing.store.password="supone-ci-2026" \
+              -Pandroid.injected.signing.key.alias="supone-ci" \
+              -Pandroid.injected.signing.key.password="supone-ci-2026"
           fi
 
       - name: Upload Release APK
