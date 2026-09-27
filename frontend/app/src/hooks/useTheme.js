@@ -25,7 +25,8 @@ export function useTheme() {
     document.documentElement.setAttribute('data-theme', theme)
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#f7f9fc' : '#070f1f')
+      // Aligné sur le design system (components/designTokens.js)
+      meta.setAttribute('content', theme === 'light' ? '#f2f5fa' : '#121826')
     }
     syncNativeStatusBar(theme)
     try {
