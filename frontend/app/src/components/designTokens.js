@@ -148,9 +148,12 @@ export const GLOBAL_STYLE = `
   ::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: var(--r-full); }
   ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
 
-  /* Informations secondaires du header : masquées sur très petits écrans */
+  /* Informations secondaires du header : masquées tant qu'il ne reste pas
+     assez de place pour que le titre (≈ 90 px) soit toujours entier. */
   .header-subtle { display: none; }
-  @media (min-width: 380px) { .header-subtle { display: inline-flex; } }
+  @media (min-width: 520px) { .header-subtle { display: inline-flex; } }
+  /* Très petits écrans : le logo cède la place au titre (jamais rogné) */
+  @media (max-width: 359px) { .header-logo { display: none; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

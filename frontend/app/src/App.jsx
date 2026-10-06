@@ -8,6 +8,7 @@ import { apiLogin, apiRegister, apiLogout, validateStoredAuth } from './api/clie
 import { haptic } from './utils/haptics'
 import { GLOBAL_STYLE, KEYFRAMES } from './components/designTokens'
 import AuthPage from './components/AuthPage'
+import NeuralSplash from './components/NeuralSplash'
 import { Svg, stroke, IcoMenu, IcoSun, IcoMoon, IcoHistory, IcoPlus, IcoRefresh, IcoWifiOff, IcoChevDown, IcoChevRight, IcoSend, IcoCopy, IcoCheck, IcoThumbUp, IcoThumbDown, BrandLogo, StatusDot, SubtlePill } from './components/uiPrimitives'
 
 const isNative = Capacitor.isNativePlatform()
@@ -59,10 +60,11 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onP
 
       {/* Titre : jamais coupé, jamais surchargé */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 }}>
-        <BrandLogo size={26} />
+        <span className="header-logo"><BrandLogo size={26} /></span>
         <h1 style={{
           fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)',
           letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          flexShrink: 0,
         }}>
           SUP'ONE AI
         </h1>
@@ -264,7 +266,7 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
 
         {/* Catégories principales */}
         <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)',
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
           gap: 10, marginTop: 28,
         }}>
           {categories.map((cat, i) => (
@@ -273,7 +275,7 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
               onClick={() => onSelect(cat.query)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
-                minHeight: 64, padding: '12px 14px', textAlign: 'left',
+                minHeight: 64, minWidth: 0, padding: '12px 14px', textAlign: 'left',
                 background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
                 borderRadius: 'var(--r-md)', color: 'var(--text-primary)',
                 opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer',
@@ -398,7 +400,7 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
             style={{
               width: '100%', padding: '8px 10px', borderRadius: 6,
               border: '1px solid var(--border)', background: 'var(--bg-input)',
-              color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', resize: 'none',
+              color: 'var(--text-primary)', fontSize: 16, resize: 'none',
               outline: 'none', fontFamily: 'inherit',
             }}
           />
@@ -635,7 +637,8 @@ function Composer({ disabled, onSend, compact }) {
             enterKeyHint={isNative ? 'enter' : 'send'}
             style={{
               flex: 1, border: 'none', background: 'transparent', color: 'var(--text-primary)',
-              fontSize: 'var(--fs-base)', outline: 'none', resize: 'none', lineHeight: 1.5,
+              /* ≥ 16 px : évite le zoom automatique iOS sur la saisie */
+              fontSize: 16, outline: 'none', resize: 'none', lineHeight: 1.5,
               maxHeight: 160, padding: '8px 0', fontFamily: 'inherit',
               opacity: disabled ? 0.5 : 1,
             }}
@@ -886,8 +889,8 @@ function ProfileModal({ open, onClose, user, onLogout, onSave }) {
           </>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Nom" aria-label="Nom" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)' }} />
-            <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Email" type="email" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)' }} />
+            <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Nom" aria-label="Nom" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 16 }} />
+            <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Email" type="email" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 16 }} />
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
               <button onClick={() => setEditing(false)} style={{ minHeight: 38, padding: '0 14px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>Annuler</button>
               <button onClick={save} style={{ minHeight: 38, padding: '0 16px', borderRadius: 'var(--r-sm)', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>Enregistrer</button>
@@ -954,6 +957,9 @@ export default function App() {
   const [showAbout, setShowAbout] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
+  /* Page de transition (neurones 3D) : visible à chaque ouverture */
+  const [splashDone, setSplashDone] = useState(false)
+  const handleSplashDone = useCallback(() => setSplashDone(true), [])
 
   useEffect(() => {
     let cancelled = false
@@ -1048,6 +1054,7 @@ export default function App() {
         />
 
         {pwa.showBanner && <InstallBanner onInstall={handleInstall} onDismiss={pwa.dismiss} />}
+        {!splashDone && <NeuralSplash onDone={handleSplashDone} />}
         {chat.serverStatus === 'offline' && <OfflineBanner onRetry={handleRefresh} retrying={refreshing} />}
         {chat.serverStatus === 'degraded' && <DegradedBanner />}
 

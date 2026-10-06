@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import F
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from faq.models import Feedback, FAQVector
+from faq.models import FAQ, FAQVector, Feedback
 
 
 def _refresh_index(faq_id):

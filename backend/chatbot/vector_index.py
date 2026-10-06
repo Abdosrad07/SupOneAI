@@ -112,13 +112,26 @@ def refresh_row(faq_id):
             return
         norm, payload = vec
         m_idx, m_val = _row_from_payload(payload)
-        n_features = idx["matrix"].shape[1]
-        dense = np.zeros(n_features, dtype=np.float32)
-        dense[m_idx] = m_val
-        nz = np.nonzero(dense)[0]
-        idx["matrix"].rows[row] = nz
-        idx["matrix"].data[row] = dense[nz]
-        idx["matrix"].nnz  # touch
+        # Canonicalisation : indices triés (CSR suppose un ordre croissant).
+        order = np.argsort(m_idx, kind="stable")
+        m_idx = np.asarray(m_idx, dtype=np.int32)[order]
+        m_val = np.asarray(m_val, dtype=np.float32)[order]
+        # Réécriture en place d'une ligne CSR (indptr figé) : la nouvelle ligne
+        # doit tenir dans les créneaux existants ; le surplus lève une erreur
+        # et déclenche le rechargement complet du fallback.
+        matrix = idx["matrix"]
+        start, end = int(matrix.indptr[row]), int(matrix.indptr[row + 1])
+        n_slots = end - start
+        if m_idx.size > n_slots:
+            raise ValueError(
+                f"ligne {row} : {m_idx.size} entrées > {n_slots} emplacements"
+            )
+        matrix.indices[start:start + m_idx.size] = m_idx
+        matrix.data[start:start + m_val.size] = m_val
+        # Cases restantes : zéros explicites (ne participent pas au produit).
+        if m_idx.size < n_slots:
+            matrix.indices[start + m_idx.size:end] = 0
+            matrix.data[start + m_val.size:end] = 0.0
         idx["norms"][row] = float(norm or 0.0)
     except Exception:
         logger.warning("[VectorIndex] refresh_row(%s) échoué, rechargement complet", faq_id, exc_info=True)

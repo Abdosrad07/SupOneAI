@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14274f"/>
+      <stop offset="1" stop-color="#0a1533"/>
+    </linearGradient>
+    <radialGradient id="glowGrad" cx="0.5" cy="0.36" r="0.55">
+      <stop offset="0" stop-color="#1d3a72" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1d3a72" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0.05" y1="0.1" x2="0.95" y2="0.9">
+      <stop offset="0" stop-color="#45e2fa"/>
+      <stop offset="0.5" stop-color="#2b93ef"/>
+      <stop offset="1" stop-color="#1d64e2"/>
+    </linearGradient>
+    <linearGradient id="tailGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ddcf7"/>
+      <stop offset="1" stop-color="#2aa9f2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fond -->
+  <rect id="logo-bg" width="1080" height="1080" fill="url(#bgGrad)"/>
+  <rect id="logo-glow" width="1080" height="1080" fill="url(#glowGrad)"/>
+
+  <!-- Queue de la bulle de dialogue (sous l'anneau) -->
+  <path d="M324 525 L275 715 L461 633 Z" fill="url(#tailGrad)"/>
+
+  <!-- Anneau : bulle de dialogue circulaire -->
+  <circle cx="540" cy="390" r="255" fill="none" stroke="url(#ringGrad)" stroke-width="58"/>
+
+  <!-- Cerveau / nuage (silhouette = union de cercles, contour blanc) -->
+  <g transform="translate(540 385) scale(0.92)">
+    <!-- contour blanc -->
+    <g fill="#ffffff">
+      <circle cx="-120" cy="-10" r="62"/>
+      <circle cx="-60" cy="-60" r="68"/>
+      <circle cx="20" cy="-75" r="66"/>
+      <circle cx="95" cy="-45" r="62"/>
+      <circle cx="125" cy="25" r="58"/>
+      <circle cx="55" cy="60" r="62"/>
+      <circle cx="-25" cy="65" r="64"/>
+      <circle cx="-95" cy="45" r="56"/>
+    </g>
+    <!-- intérieur marine -->
+    <g fill="#0a1636">
+      <circle cx="-120" cy="-10" r="46"/>
+      <circle cx="-60" cy="-60" r="52"/>
+      <circle cx="20" cy="-75" r="50"/>
+      <circle cx="95" cy="-45" r="46"/>
+      <circle cx="125" cy="25" r="42"/>
+      <circle cx="55" cy="60" r="46"/>
+      <circle cx="-25" cy="65" r="48"/>
+      <circle cx="-95" cy="45" r="40"/>
+    </g>
+
+    <!-- Réseau de neurones -->
+    <g stroke="#5aa9f0" stroke-width="4" stroke-opacity="0.9" fill="none">
+      <line x1="-100" y1="-30" x2="-55" y2="-60"/>
+      <line x1="-55" y1="-60" x2="0" y2="-75"/>
+      <line x1="0" y1="-75" x2="55" y2="-55"/>
+      <line x1="55" y1="-55" x2="100" y2="-20"/>
+      <line x1="-100" y1="-30" x2="-80" y2="25"/>
+      <line x1="-80" y1="25" x2="-25" y2="10"/>
+      <line x1="-25" y1="10" x2="15" y2="-10"/>
+      <line x1="15" y1="-10" x2="55" y2="-55"/>
+      <line x1="15" y1="-10" x2="70" y2="25"/>
+      <line x1="70" y1="25" x2="100" y2="-20"/>
+      <line x1="-80" y1="25" x2="-30" y2="65"/>
+      <line x1="-25" y1="10" x2="-30" y2="65"/>
+      <line x1="-30" y1="65" x2="40" y2="60"/>
+      <line x1="40" y1="60" x2="70" y2="25"/>
+      <line x1="15" y1="-10" x2="40" y2="60"/>
+      <line x1="0" y1="-75" x2="15" y2="-10"/>
+      <line x1="100" y1="-20" x2="105" y2="40"/>
+      <line x1="70" y1="25" x2="105" y2="40"/>
+    </g>
+    <g fill="#3ad4f4">
+      <circle cx="-100" cy="-30" r="9"/>
+      <circle cx="-55" cy="-60" r="9"/>
+      <circle cx="0" cy="-75" r="9"/>
+      <circle cx="55" cy="-55" r="9"/>
+      <circle cx="100" cy="-20" r="9"/>
+      <circle cx="-80" cy="25" r="9"/>
+      <circle cx="-25" cy="10" r="8"/>
+      <circle cx="70" cy="25" r="9"/>
+      <circle cx="-30" cy="65" r="9"/>
+      <circle cx="40" cy="60" r="8"/>
+      <circle cx="105" cy="40" r="8"/>
+    </g>
+    <!-- neurone central (accent ambre) -->
+    <circle cx="15" cy="-10" r="12" fill="#f6c445"/>
+  </g>
+
+  <!-- Ondes de signal (hors cerveau, dans l'anneau) -->
+  <g fill="none" stroke="#3ad4f4" stroke-width="13" stroke-linecap="round">
+    <path d="M651.7 263.7 A32 32 0 0 1 676.3 288.3"/>
+    <path d="M657 237 A58 58 0 0 1 702 283"/>
+    <path d="M662 212 A84 84 0 0 1 727 278"/>
+  </g>
+
+  <!-- Typographie -->
+  <text x="540" y="855" font-family="Montserrat, Arial, sans-serif" font-weight="800"
+        font-size="168" fill="#ffffff" text-anchor="middle" letter-spacing="2">SUP'PTIC</text>
+  <text x="540" y="952" font-family="Montserrat, Arial, sans-serif" font-weight="700"
+        font-size="44" fill="#38d6f6" text-anchor="middle" letter-spacing="11">CHATBOT INSTITUTIONNEL</text>
+</svg>

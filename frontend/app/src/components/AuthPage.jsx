@@ -47,7 +47,8 @@ export default function AuthPage({ mode, onSwitch, onLogin, submitting, serverEr
     width: '100%', minHeight: 46, padding: '10px 12px 10px 38px', borderRadius: 'var(--r-sm)',
     border: `1px solid ${hasErr ? 'var(--error)' : 'var(--border)'}`,
     background: 'var(--bg-input)', color: 'var(--text-primary)',
-    fontSize: 'var(--fs-base)', outline: 'none', transition: 'border-color var(--t-fast)',
+    /* ≥ 16 px : évite le zoom automatique iOS sur la saisie */
+    fontSize: 16, outline: 'none', transition: 'border-color var(--t-fast)',
   })
   const errStyle = { color: 'var(--error)', fontSize: 'var(--fs-xs)', marginTop: 4, marginLeft: 2 }
 

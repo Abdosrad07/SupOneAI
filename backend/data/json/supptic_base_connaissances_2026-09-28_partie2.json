@@ -1,0 +1,1170 @@
+[
+  {
+    "intent": "faq_associations_etudiantes_73",
+    "examples": [
+      "Quelles associations étudiantes existent ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'un annuaire officiel actuel et exhaustif."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Vie étudiante",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["associations"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_bourses_74",
+    "examples": [
+      "Quelles bourses sont proposées par SUP'PTIC ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'un catalogue officiel actuel et exhaustif publié par l'école."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Aides",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["bourses"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_infirmerie_75",
+    "examples": [
+      "SUP'PTIC dispose-t-elle d'une infirmerie ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques institutionnelles consultées."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Santé",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["infirmerie"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_mutuelle_etudiante_76",
+    "examples": [
+      "Existe-t-il une mutuelle étudiante SUP'PTIC ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques institutionnelles consultées."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Santé",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["mutuelle"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_horaires_secretariat_77",
+    "examples": [
+      "Quels sont les horaires du secrétariat ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques consultées. Le contact général publié est le +237 222 233 700."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Administration",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["horaires"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_numero_scolarite_78",
+    "examples": [
+      "Quel est le numéro direct de la scolarité ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un numéro direct public vérifié. Le contact général est +237 222 233 700 et l'e-mail général est contact@e-supptic.cm."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Administration",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["scolarité"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_contact_service_financier_79",
+    "examples": [
+      "Quel est le contact direct du service financier ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un numéro direct public vérifié. Il faut demander l'orientation vers le service financier au contact général de SUP'PTIC."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Administration",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["finance"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_annuaire_enseignants_80",
+    "examples": [
+      "Existe-t-il un annuaire complet des enseignants ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un annuaire public complet et actuel. E-SUP'PTIC affiche cependant certains enseignants associés à des cours."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Personnel",
+      "source": "Plateforme E-SUP'PTIC",
+      "mots_cles": ["enseignants"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_permanences_enseignants_81",
+    "examples": [
+      "Quelles sont les heures de permanence des enseignants ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques consultées."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Personnel",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["permanence"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_chefs_departements_82",
+    "examples": [
+      "Quels sont les chefs de département actuels ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un organigramme public complet et daté au 28 septembre 2026."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["responsables"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_responsable_departement_informatique_83",
+    "examples": [
+      "Qui dirige le département Informatique ?"
+    ],
+    "responses": [
+      "Information non disponible dans un annuaire public actuel et vérifié."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["informatique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_responsable_departement_telecoms_84",
+    "examples": [
+      "Qui dirige le département Télécommunications ?"
+    ],
+    "responses": [
+      "Information non disponible dans un annuaire public actuel et vérifié."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["télécommunications"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_responsable_departement_reseaux_85",
+    "examples": [
+      "Qui dirige le département Réseaux et Télécommunications ?"
+    ],
+    "responses": [
+      "Information non disponible dans un annuaire public actuel et vérifié."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["réseaux"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_responsable_departement_genie_electrique_86",
+    "examples": [
+      "Qui dirige le département Génie Électrique ?"
+    ],
+    "responses": [
+      "Information non disponible dans un annuaire public actuel et vérifié."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["génie électrique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_responsable_departement_maths_physique_87",
+    "examples": [
+      "Qui dirige le département Mathématiques et Physique ?"
+    ],
+    "responses": [
+      "Information non disponible dans un annuaire public actuel et vérifié."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Départements",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["mathématiques", "physique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_laboratoires_88",
+    "examples": [
+      "SUP'PTIC possède-t-elle des laboratoires ?"
+    ],
+    "responses": [
+      "Oui. Le site institutionnel indique que l'école dispose de laboratoires équipés. Le nombre et les configurations exactes ne sont pas publiés de manière exhaustive."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Infrastructure",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["laboratoires"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_wifi_campus_89",
+    "examples": [
+      "Le Wi-Fi couvre-t-il tout le campus ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'une confirmation officielle de couverture totale. Le chatbot ne doit pas garantir une couverture ou une qualité de service non documentée."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Infrastructure",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["Wi-Fi"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_coworking_90",
+    "examples": [
+      "SUP'PTIC possède-t-elle un espace de coworking ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques consultées."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Infrastructure",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["coworking"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_entreprises_partenaires_91",
+    "examples": [
+      "Quelles entreprises sont partenaires de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Une liste exhaustive et actuelle de toutes les entreprises partenaires n'est pas publiée dans les sources consultées. L'école mentionne cependant plusieurs centres spécialisés et partenaires technologiques, dont Cisco, Huawei et l'UIT."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Partenariats",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["entreprises"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_alternance_92",
+    "examples": [
+      "SUP'PTIC propose-t-elle l'alternance ?"
+    ],
+    "responses": [
+      "Oui. SUP'PTIC organise une formation par alternance, notamment pour les cycles ITT et IPT. Les dates et modalités sont précisées chaque année dans les communiqués et décisions de concours."
+    ],
+    "metadata": {
+      "categorie": "Carrières & Insertion Professionnelle",
+      "sous_theme": "Alternance",
+      "source": "Site officiel – Concours",
+      "mots_cles": ["formation"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_taux_insertion_93",
+    "examples": [
+      "Quel est le taux d'insertion professionnelle ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'un taux statistique actuel et documenté. Le site présente toutefois l'insertion professionnelle comme un objectif de l'école."
+    ],
+    "metadata": {
+      "categorie": "Carrières & Insertion Professionnelle",
+      "sous_theme": "Emploi",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["insertion"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_reseau_alumni_94",
+    "examples": [
+      "Existe-t-il un réseau Alumni public ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'une plateforme Alumni publique clairement identifiée. Le site indique néanmoins plus de 10 941 diplômes délivrés."
+    ],
+    "metadata": {
+      "categorie": "Carrières & Insertion Professionnelle",
+      "sous_theme": "Alumni",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["anciens élèves"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_reglement_interieur_95",
+    "examples": [
+      "Quel est le règlement intérieur complet ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique consolidée et actuelle. Le chatbot ne doit pas inventer les sanctions, obligations ou procédures disciplinaires."
+    ],
+    "metadata": {
+      "categorie": "Vie Pratique",
+      "sous_theme": "Règlement",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["discipline"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_reglement_examens_96",
+    "examples": [
+      "Quel est le règlement complet des examens ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique consolidée. Les étudiants doivent se référer aux textes et consignes communiqués par l'école pour leur session."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Examens",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["règlement"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_seuil_absences_97",
+    "examples": [
+      "Quel est le seuil d'absence autorisé ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques consultées."
+    ],
+    "metadata": {
+      "categorie": "Vie Pratique",
+      "sous_theme": "Règlement",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["assiduité"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_recours_notes_98",
+    "examples": [
+      "Quelle est la procédure de recours après une note ?"
+    ],
+    "responses": [
+      "Information non disponible dans une procédure publique consolidée. L'étudiant doit contacter la Direction des études ou la scolarité pour connaître la procédure applicable à sa situation."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Recours",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["notes"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_delai_diplome_99",
+    "examples": [
+      "Quel est le délai de délivrance d'un diplôme ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques consultées. Le délai dépend notamment des validations académiques et administratives."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Diplômes",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["délai"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_attestation_scolarite_100",
+    "examples": [
+      "Comment obtenir une attestation de scolarité ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'une procédure publique détaillée. L'étudiant doit contacter la scolarité avec son matricule et préciser le document demandé."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Documents",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["attestation"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_releve_notes_101",
+    "examples": [
+      "Comment obtenir un relevé de notes ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'une procédure publique détaillée. La scolarité ou la Direction des études doit être contactée."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Documents",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["relevé"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_regles_stages_102",
+    "examples": [
+      "Quelles sont les règles détaillées pour les stages ?"
+    ],
+    "responses": [
+      "Les durées publiées dépendent du cycle : 2 mois pour ITT et IPT, 5 mois pour les cycles Master IT et APT. Les modalités détaillées de convention, encadrement et soutenance ne sont pas suffisamment publiées pour être reproduites sans risque d'erreur."
+    ],
+    "metadata": {
+      "categorie": "Carrières & Insertion Professionnelle",
+      "sous_theme": "Stages",
+      "source": "Site officiel – Formations",
+      "mots_cles": ["stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_soutenance_pfe_103",
+    "examples": [
+      "Quelle est la procédure de soutenance du PFE ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un guide public complet. Le site ITT mentionne toutefois un projet de fin d'étude en troisième année."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "PFE",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["soutenance"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_anciens_sujets_examen_104",
+    "examples": [
+      "Où trouver les anciens sujets d'examen ?"
+    ],
+    "responses": [
+      "Information non disponible dans une bibliothèque publique officielle identifiée. Certains contenus pédagogiques sont accessibles via E-SUP'PTIC, mais aucun catalogue exhaustif d'anciens sujets n'a été identifié."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Ressources",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["anciens sujets"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_signaler_probleme_105",
+    "examples": [
+      "Comment signaler un problème ?"
+    ],
+    "responses": [
+      "Pour un problème général, contacter SUP'PTIC au +237 222 233 700 ou à contact@e-supptic.cm. Pour un problème technique E-SUP'PTIC, la plateforme affiche support@e-supptic.cm."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Réclamations",
+      "source": "Site officiel – Contact / E-SUP'PTIC",
+      "mots_cles": ["problème", "support"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_plan_acces_106",
+    "examples": [
+      "Où trouver le plan d'accès ?"
+    ],
+    "responses": [
+      "La page Contact de SUP'PTIC affiche une carte Google de localisation. L'adresse du siège est BP 8950, École des postes, Yaoundé."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Accès",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["carte", "Yaoundé"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_reseaux_sociaux_107",
+    "examples": [
+      "Quels sont les réseaux sociaux officiels ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'une liste consolidée et vérifiée des comptes sociaux officiels dans les sources consultées. Le site institutionnel reste la référence pour les annonces."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Communication",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["réseaux sociaux"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_calendrier_universitaire_108",
+    "examples": [
+      "Quel est le calendrier universitaire complet ?"
+    ],
+    "responses": [
+      "Information non disponible sous forme d'un calendrier académique complet et public dans les sources consultées. Les dates de concours et communiqués sont publiées séparément."
+    ],
+    "metadata": {
+      "categorie": "Vie Pratique",
+      "sous_theme": "Vie académique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["calendrier"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_emploi_du_temps_109",
+    "examples": [
+      "Quel est l'emploi du temps type ?"
+    ],
+    "responses": [
+      "Information non disponible. Les emplois du temps par classe ne sont pas publiés de manière suffisamment stable dans les sources consultées."
+    ],
+    "metadata": {
+      "categorie": "Vie Pratique",
+      "sous_theme": "Vie académique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["emploi du temps"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_denomination_officielle_precisee_110",
+    "examples": [
+      "Peux-tu préciser la dénomination officielle de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC est l'École Nationale Supérieure des Postes, des Télécommunications et des Technologies de l'Information et de la Communication."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Présentation",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["nom officiel"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_date_creation_precisee_111",
+    "examples": [
+      "À quelle date SUP'PTIC a-t-elle été créée ?"
+    ],
+    "responses": [
+      "SUP'PTIC a été créée le 3 octobre 1969. À sa création, elle portait le nom d'École Fédérale des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["1969", "création"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_enspt_1982_112",
+    "examples": [
+      "Que faut-il savoir sur ce point concernant SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le 14 octobre 1982, l'École Fédérale des Postes et Télécommunications est devenue l'École Nationale des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["1982", "ENSPT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_nom_supptic_2016_precise_113",
+    "examples": [
+      "À quelle date le nom SUP'PTIC a-t-il été adopté ?"
+    ],
+    "responses": [
+      "Le nom SUP'PTIC a été adopté par le décret présidentiel n°2016/425 du 26 octobre 2016, qui a aussi réorganisé l'établissement."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Décret 2016/425 / Site officiel",
+      "mots_cles": ["décret 2016/425"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_statut_juridique_precise_114",
+    "examples": [
+      "Peux-tu préciser le statut juridique de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC est un établissement public d'enseignement supérieur à statut particulier, doté de la personnalité juridique et de l'autonomie financière."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Statut",
+      "source": "Décret 2016/425",
+      "mots_cles": ["établissement public", "autonomie"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_telephone_general_precise_115",
+    "examples": [
+      "Peux-tu préciser le téléphone de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le numéro général publié par SUP'PTIC est le +237 222 233 700."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["téléphone"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_fax_general_precise_116",
+    "examples": [
+      "Peux-tu préciser le fax de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le numéro de fax publié est le +237 222 235 005."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["fax"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_email_general_precise_117",
+    "examples": [
+      "Peux-tu préciser l'e-mail général de SUP'PTIC ?"
+    ],
+    "responses": [
+      "L'adresse e-mail générale publiée est contact@e-supptic.cm."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["email"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_mission_precisee_118",
+    "examples": [
+      "Peux-tu préciser la mission de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC forme des professionnels et cadres dans les domaines des postes, des télécommunications et des technologies de l'information et de la communication, tout en développant la recherche, l'innovation et l'insertion professionnelle."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Mission",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["formation", "recherche"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_itt_precisee_119",
+    "examples": [
+      "Peux-tu préciser la durée du cycle ITT ?"
+    ],
+    "responses": [
+      "Le cycle des Ingénieurs des Travaux des Télécommunications (ITT) dure 3 ans et prévoit une période de stage de 2 mois."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["durée", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_ipt_precisee_120",
+    "examples": [
+      "Peux-tu préciser la durée du cycle IPT ?"
+    ],
+    "responses": [
+      "Le cycle des Inspecteurs des Postes et Télécommunications (IPT) dure 3 ans et prévoit une période de stage de 2 mois."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "IPT",
+      "source": "Site officiel – IPT",
+      "mots_cles": ["durée", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_master_it_precisee_121",
+    "examples": [
+      "Peux-tu préciser la durée du Master Ingénieur des Télécommunications ?"
+    ],
+    "responses": [
+      "Le cycle dure 2 ans et prévoit 5 mois de stage."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master IT",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["2 ans", "5 mois"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_master_apt_precisee_122",
+    "examples": [
+      "Peux-tu préciser la durée du Master Administrateurs des Postes et Télécommunications ?"
+    ],
+    "responses": [
+      "Le cycle dure 2 ans et prévoit 5 mois de stage."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master APT",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["2 ans", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_aept_precisee_123",
+    "examples": [
+      "Peux-tu préciser la durée du cycle AEPT ?"
+    ],
+    "responses": [
+      "Le cycle Agent d'Exploitation des Postes et Télécommunications dure 1 an. Le niveau requis indiqué est BEPC ou GCE O Level."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Buéa – AEPT",
+      "source": "Site officiel – AEPT/CPT",
+      "mots_cles": ["1 an"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_cpt_precisee_124",
+    "examples": [
+      "Peux-tu préciser la durée du cycle CPT ?"
+    ],
+    "responses": [
+      "Le cycle Contrôleur des Postes et Télécommunications dure 2 ans. Le niveau requis indiqué est tout baccalauréat ou un diplôme d'Agent d'Exploitation avec baccalauréat."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Buéa – CPT",
+      "source": "Site officiel – AEPT/CPT",
+      "mots_cles": ["2 ans"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_modalites_evaluation_cc_cf_125",
+    "examples": [
+      "Quelle est l'information officielle concernant : Modalités d'évaluation CC/CF ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Modalités d'évaluation CC/CF",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["modalités d'évaluation cc/cf"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_rattrapage_officiel_126",
+    "examples": [
+      "Quelle est l'information officielle concernant : Rattrapage ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Rattrapage",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["rattrapage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_validation_semestres_127",
+    "examples": [
+      "Quelle est l'information officielle concernant : Règles de validation des semestres ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Examens & Évaluations",
+      "sous_theme": "Règles de validation des semestres",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["règles de validation des semestres"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_bibliotheque_ressources_128",
+    "examples": [
+      "Quelle est l'information officielle concernant : Bibliothèque et ressources ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Bibliothèque et ressources",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["bibliothèque et ressources"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_securite_campus_129",
+    "examples": [
+      "Quelle est l'information officielle concernant : Sécurité du campus ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Sécurité du campus",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["sécurité du campus"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_activites_sportives_culturelles_130",
+    "examples": [
+      "Quelle est l'information officielle concernant : Activités sportives et culturelles ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Activités sportives et culturelles",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["activités sportives et culturelles"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_logement_131",
+    "examples": [
+      "Quelle est l'information officielle concernant : Logement ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Logement",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["logement"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_restauration_132",
+    "examples": [
+      "Quelle est l'information officielle concernant : Restauration ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Restauration",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["restauration"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_direction_etudes_133",
+    "examples": [
+      "Quelle est l'information officielle concernant : Direction des études ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Direction des études",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["direction des études"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_service_communication_134",
+    "examples": [
+      "Quelle est l'information officielle concernant : Service de communication ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Service de communication",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["service de communication"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_service_informatique_135",
+    "examples": [
+      "Quelle est l'information officielle concernant : Service informatique ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Service informatique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["service informatique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_procedure_administrative_136",
+    "examples": [
+      "Quelle est l'information officielle concernant : Procédure administrative ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Procédure administrative",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["procédure administrative"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_liste_enseignants_137",
+    "examples": [
+      "Quelle est l'information officielle concernant : Liste des enseignants ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Liste des enseignants",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["liste des enseignants"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_contact_enseignant_138",
+    "examples": [
+      "Quelle est l'information officielle concernant : Contact enseignant ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Contact enseignant",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["contact enseignant"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_heures_permanence_139",
+    "examples": [
+      "Quelle est l'information officielle concernant : Heures de permanence ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Services Administratifs",
+      "sous_theme": "Heures de permanence",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["heures de permanence"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_departement_informatique_140",
+    "examples": [
+      "Quelle est l'information officielle concernant : Département Informatique ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Département Informatique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["département informatique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_departement_telecommunications_141",
+    "examples": [
+      "Quelle est l'information officielle concernant : Département Télécommunications ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Département Télécommunications",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["département télécommunications"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_departement_reseaux_telecoms_142",
+    "examples": [
+      "Quelle est l'information officielle concernant : Département Réseaux et Télécommunications ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Département Réseaux et Télécommunications",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["département réseaux et télécommunications"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_departement_genie_electrique_143",
+    "examples": [
+      "Quelle est l'information officielle concernant : Département Génie Électrique ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Département Génie Électrique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["département génie électrique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_departement_maths_physique_144",
+    "examples": [
+      "Quelle est l'information officielle concernant : Département Mathématiques et Physique ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Communication & Vie Institutionnelle",
+      "sous_theme": "Département Mathématiques et Physique",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["département mathématiques et physique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_salles_de_cours_145",
+    "examples": [
+      "Quelle est l'information officielle concernant : Salles de cours ?"
+    ],
+    "responses": [
+      "Information non disponible dans une version publique suffisamment complète et actuelle dans les sources consultées au 28 septembre 2026. Le chatbot doit orienter vers le service compétent plutôt que d'inventer une réponse."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Salles de cours",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["salles de cours"],
+      "date_verification": "2026-09-28"
+    }
+  }
+]

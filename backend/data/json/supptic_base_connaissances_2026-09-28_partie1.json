@@ -1,0 +1,1154 @@
+[
+  {
+    "intent": "faq_denomination_officielle_1",
+    "examples": [
+      "Quelle est la dénomination officielle de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC est l'École Nationale Supérieure des Postes, des Télécommunications et des Technologies de l'Information et de la Communication."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Présentation",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["nom officiel"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_date_creation_2",
+    "examples": [
+      "Quand SUP'PTIC a-t-elle été créée ?"
+    ],
+    "responses": [
+      "SUP'PTIC a été créée le 3 octobre 1969. À sa création, elle portait le nom d'École Fédérale des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["1969", "création"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_nom_1982_3",
+    "examples": [
+      "Quel nom l'école a-t-elle pris en 1982 ?"
+    ],
+    "responses": [
+      "Le 14 octobre 1982, l'École Fédérale des Postes et Télécommunications est devenue l'École Nationale des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["1982", "ENSPT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_reorganisation_1992_4",
+    "examples": [
+      "Quel texte a réorganisé l'école en 1992 ?"
+    ],
+    "responses": [
+      "L'école a été réorganisée en 1992 suivant le décret n°92/050 du 24 mars 1992."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["décret 92/050"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_nom_supptic_2016_5",
+    "examples": [
+      "Quand le nom SUP'PTIC a-t-il été adopté ?"
+    ],
+    "responses": [
+      "Le nom SUP'PTIC a été adopté par le décret présidentiel n°2016/425 du 26 octobre 2016, qui a aussi réorganisé l'établissement."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Historique",
+      "source": "Décret 2016/425 / Site officiel",
+      "mots_cles": ["décret 2016/425"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_statut_juridique_6",
+    "examples": [
+      "Quel est le statut juridique de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC est un établissement public d'enseignement supérieur à statut particulier, doté de la personnalité juridique et de l'autonomie financière."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Statut",
+      "source": "Décret 2016/425",
+      "mots_cles": ["établissement public", "autonomie"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_siege_yaounde_7",
+    "examples": [
+      "Où se trouve le siège de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le siège est à Yaoundé : BP 8950, École des postes, Yaoundé, Cameroun."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Localisation",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["Yaoundé", "BP 8950"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_telephone_general_8",
+    "examples": [
+      "Quel est le téléphone de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le numéro général publié par SUP'PTIC est le +237 222 233 700."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["téléphone"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_fax_general_9",
+    "examples": [
+      "Quel est le fax de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le numéro de fax publié est le +237 222 235 005."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["fax"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_email_general_10",
+    "examples": [
+      "Quel est l'e-mail général de SUP'PTIC ?"
+    ],
+    "responses": [
+      "L'adresse e-mail générale publiée est contact@e-supptic.cm."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Contact",
+      "source": "Site officiel – Contact",
+      "mots_cles": ["email"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_directeur_actuel_11",
+    "examples": [
+      "Qui est le directeur de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Les communications institutionnelles récentes de 2026 identifient Félix WATCHING comme directeur de SUP'PTIC."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Direction",
+      "source": "Site officiel – communiqués 2026",
+      "mots_cles": ["Félix WATCHING"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_ancien_directeur_12",
+    "examples": [
+      "Qui était directeur avant Félix WATCHING ?"
+    ],
+    "responses": [
+      "Les données historiques publiques indiquent Jean Marie DONGO comme directeur sur la période 2013–2017. La liste complète de tous les anciens directeurs n'est pas publiée dans les sources consultées."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Direction",
+      "source": "Osidimbea / archives publiques",
+      "mots_cles": ["Jean Marie DONGO"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_sites_implantations_13",
+    "examples": [
+      "Quels sont les sites de SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le site institutionnel présente deux implantations : Yaoundé et le Centre Régional Annexe de Buéa."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Implantations",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["Yaoundé", "Buéa"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_mission_14",
+    "examples": [
+      "Quelle est la mission de SUP'PTIC ?"
+    ],
+    "responses": [
+      "SUP'PTIC forme des professionnels et cadres dans les domaines des postes, des télécommunications et des technologies de l'information et de la communication, tout en développant la recherche, l'innovation et l'insertion professionnelle."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Mission",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["formation", "recherche"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_vision_15",
+    "examples": [
+      "Quelle vision SUP'PTIC met-elle en avant ?"
+    ],
+    "responses": [
+      "SUP'PTIC se présente comme une école d'excellence et de référence, orientée vers la recherche, l'innovation et l'excellence."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Vision",
+      "source": "Site officiel – À propos",
+      "mots_cles": ["excellence", "référence"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_diplomes_delivres_16",
+    "examples": [
+      "Combien de diplômes SUP'PTIC indique-t-elle avoir délivrés ?"
+    ],
+    "responses": [
+      "Le site institutionnel affiche plus de 10 941 diplômes délivrés. Il s'agit d'un chiffre de communication institutionnelle ; sa date statistique exacte n'est pas précisée sur la page."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Effectifs historiques",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["diplômes"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_effectif_etudiants_17",
+    "examples": [
+      "Combien d'étudiants sont actuellement inscrits ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques institutionnelles consultées au 28 septembre 2026. Le chiffre des diplômes délivrés ne permet pas de déduire l'effectif actuel."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Effectifs",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["étudiants"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_effectif_enseignants_18",
+    "examples": [
+      "Combien d'enseignants travaillent à SUP'PTIC ?"
+    ],
+    "responses": [
+      "Information non disponible sous la forme d'un effectif officiel actuel et consolidé dans les sources publiques consultées."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Effectifs",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["enseignants"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_effectif_personnel_19",
+    "examples": [
+      "Combien de personnels administratifs compte SUP'PTIC ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources publiques institutionnelles consultées."
+    ],
+    "metadata": {
+      "categorie": "Introduction & Historique",
+      "sous_theme": "Effectifs",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["personnel"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_itt_20",
+    "examples": [
+      "Quelle est la durée du cycle ITT ?"
+    ],
+    "responses": [
+      "Le cycle des Ingénieurs des Travaux des Télécommunications (ITT) dure 3 ans et prévoit une période de stage de 2 mois."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["durée", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_admission_itt_21",
+    "examples": [
+      "Quel niveau faut-il pour entrer en ITT ?"
+    ],
+    "responses": [
+      "Le niveau requis indiqué est le baccalauréat scientifique et technique. L'admission se fait par concours."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Admission ITT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["bac", "concours"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_options_itt_22",
+    "examples": [
+      "Quelles sont les options du cycle ITT ?"
+    ],
+    "responses": [
+      "Les options sont Informatique et Réseaux (IR), Réseaux et Télécommunications (RT) et Radiocommunication (RC)."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["IR", "RT", "RC"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_itt_tronc_commun_23",
+    "examples": [
+      "Les étudiants ITT se spécialisent-ils dès la première année ?"
+    ],
+    "responses": [
+      "Non. Les trois premiers semestres sont consacrés à un tronc commun avant la spécialisation."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["tronc commun"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_itt_option_ir_24",
+    "examples": [
+      "Que fait la spécialité Informatique et Réseaux ?"
+    ],
+    "responses": [
+      "Elle vise notamment l'installation et le paramétrage des réseaux internes, le contrôle de l'activité réseau, la maintenance et la sécurité des systèmes."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT – IR",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["informatique", "réseaux"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_itt_option_rt_25",
+    "examples": [
+      "Qu'est-ce que l'option Réseaux et Télécommunications ?"
+    ],
+    "responses": [
+      "Réseaux et Télécommunications est l'une des trois options du cycle ITT. Elle relève du parcours technique des télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT – RT",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["réseaux", "télécoms"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_itt_option_rc_26",
+    "examples": [
+      "Que couvre Radiocommunication ?"
+    ],
+    "responses": [
+      "La spécialité couvre notamment les systèmes de radiocommunications, la téléphonie, la télévision numérique, les boucles locales radio et les mesures sur les équipements hertziens."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "ITT – RC",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["radio", "hertzien"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_ipt_27",
+    "examples": [
+      "Quelle est la durée du cycle IPT ?"
+    ],
+    "responses": [
+      "Le cycle des Inspecteurs des Postes et Télécommunications (IPT) dure 3 ans et prévoit une période de stage de 2 mois."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "IPT",
+      "source": "Site officiel – IPT",
+      "mots_cles": ["durée", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_admission_ipt_28",
+    "examples": [
+      "Quel niveau faut-il pour entrer en IPT ?"
+    ],
+    "responses": [
+      "Le niveau requis indiqué est tout baccalauréat. L'admission se fait par concours."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Admission IPT",
+      "source": "Site officiel – IPT",
+      "mots_cles": ["bac", "concours"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_options_ipt_29",
+    "examples": [
+      "Quelles sont les options IPT ?"
+    ],
+    "responses": [
+      "Les options publiées sont Management, Techniques d'Exploitation Postale, Comptabilité et Finances, Logistique et Transport et Commerce et Distribution."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "IPT",
+      "source": "Site officiel – IPT",
+      "mots_cles": ["options"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_master_it_30",
+    "examples": [
+      "Quelle est la durée du Master Ingénieur des Télécommunications ?"
+    ],
+    "responses": [
+      "Le cycle dure 2 ans et prévoit 5 mois de stage."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master IT",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["2 ans", "5 mois"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_admission_master_it_31",
+    "examples": [
+      "Qui peut accéder au Master Ingénieur des Télécommunications ?"
+    ],
+    "responses": [
+      "Le niveau requis indiqué est une Licence ou un Master 1 scientifique, ou un diplôme d'Ingénieur des Travaux des Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Admission Master IT",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["licence", "M1"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_specialites_master_it_32",
+    "examples": [
+      "Quelles sont les spécialités du Master IT ?"
+    ],
+    "responses": [
+      "Les spécialités sont Sécurité des Réseaux et Systèmes (SERES) et Services et Radiomobiles (SRM)."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master IT",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["SERES", "SRM"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_seres_33",
+    "examples": [
+      "Que signifie SERES ?"
+    ],
+    "responses": [
+      "SERES signifie Sécurité des Réseaux et Systèmes. La spécialité traite notamment de la sécurité et de la gestion des réseaux et systèmes."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master IT – SERES",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["sécurité"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_srm_34",
+    "examples": [
+      "Que signifie SRM ?"
+    ],
+    "responses": [
+      "SRM signifie Services et Radiomobiles. La formation aborde notamment LTE, LTE Advanced, 5G, IoT, NFV/SDN et cloud."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master IT – SRM",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["mobile", "5G"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_master_apt_35",
+    "examples": [
+      "Quelle est la durée du Master Administrateurs des Postes et Télécommunications ?"
+    ],
+    "responses": [
+      "Le cycle dure 2 ans et prévoit 5 mois de stage."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master APT",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["2 ans", "stage"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_admission_master_apt_36",
+    "examples": [
+      "Qui peut accéder au Master APT ?"
+    ],
+    "responses": [
+      "Le niveau requis indiqué est une Licence ou un Master 1, ou un diplôme d'Inspecteur des Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Admission Master APT",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["licence", "M1"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_specialisations_master_apt_37",
+    "examples": [
+      "Quelles sont les spécialisations du Master APT ?"
+    ],
+    "responses": [
+      "Les spécialisations sont Management des entreprises des postes et télécommunications, Réglementation et régulation des entreprises, et Logistique et transport."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Master APT",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["management", "régulation", "logistique"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_formations_buea_38",
+    "examples": [
+      "Quelles formations sont proposées à Buéa ?"
+    ],
+    "responses": [
+      "Le site des résultats 2026 associe au Centre Régional Annexe de Buéa les cycles AEPT, ATT, CPT et TT."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Buéa",
+      "source": "Site officiel – Résultats 2026",
+      "mots_cles": ["AEPT", "ATT", "CPT", "TT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_aept_39",
+    "examples": [
+      "Quelle est la durée du cycle AEPT ?"
+    ],
+    "responses": [
+      "Le cycle Agent d'Exploitation des Postes et Télécommunications dure 1 an. Le niveau requis indiqué est BEPC ou GCE O Level."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Buéa – AEPT",
+      "source": "Site officiel – AEPT/CPT",
+      "mots_cles": ["1 an"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_duree_cpt_40",
+    "examples": [
+      "Quelle est la durée du cycle CPT ?"
+    ],
+    "responses": [
+      "Le cycle Contrôleur des Postes et Télécommunications dure 2 ans. Le niveau requis indiqué est tout baccalauréat ou un diplôme d'Agent d'Exploitation avec baccalauréat."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Buéa – CPT",
+      "source": "Site officiel – AEPT/CPT",
+      "mots_cles": ["2 ans"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_diplome_itt_41",
+    "examples": [
+      "Quel diplôme obtient-on après ITT ?"
+    ],
+    "responses": [
+      "Après les trois années du cycle ITT, l'apprenant obtient le diplôme d'Ingénieur des Travaux des Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Diplômes",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["ITT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_diplome_ipt_42",
+    "examples": [
+      "Quel diplôme obtient-on après IPT ?"
+    ],
+    "responses": [
+      "Après les trois années du cycle IPT, l'apprenant obtient le diplôme d'Inspecteur des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Diplômes",
+      "source": "Site officiel – IPT",
+      "mots_cles": ["IPT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_diplome_master_it_43",
+    "examples": [
+      "Quel diplôme obtient-on après le Master IT ?"
+    ],
+    "responses": [
+      "Après deux années, l'apprenant sort avec un diplôme d'Ingénieur des Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Diplômes",
+      "source": "Site officiel – Ingénieur des Télécommunications",
+      "mots_cles": ["Ingénieur télécoms"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_diplome_master_apt_44",
+    "examples": [
+      "Quel diplôme obtient-on après le Master APT ?"
+    ],
+    "responses": [
+      "Après deux années, l'apprenant sort avec un diplôme d'Administrateur des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Programmes Académiques",
+      "sous_theme": "Diplômes",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["Administrateur"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_procedure_inscription_concours_45",
+    "examples": [
+      "Comment s'inscrire à un concours SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le candidat doit consulter la décision du concours, choisir le cycle, remplir la fiche de candidature et suivre les instructions de dépôt. La procédure exacte dépend de l'année et du cycle."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Procédure",
+      "source": "Site officiel – Concours",
+      "mots_cles": ["candidature"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_documents_concours_46",
+    "examples": [
+      "Quels documents sont généralement demandés ?"
+    ],
+    "responses": [
+      "Les décisions publiées demandent notamment une copie certifiée du diplôme ou une attestation de réussite, une attestation de scolarité si nécessaire, un certificat médical, des photos, une copie certifiée de la CNI et une enveloppe timbrée. La liste exacte doit être vérifiée dans la décision annuelle."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Dossier",
+      "source": "Décisions de concours",
+      "mots_cles": ["pièces"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_candidats_etrangers_47",
+    "examples": [
+      "Les étrangers peuvent-ils candidater ?"
+    ],
+    "responses": [
+      "Oui. SUP'PTIC publie des tarifs pour les étudiants étrangers et prévoit des modalités spécifiques de candidature. Certains concours indiquent des tests spéciaux pour les candidats étrangers."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Candidats étrangers",
+      "source": "Site officiel",
+      "mots_cles": ["étrangers"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_equivalence_diplome_etranger_48",
+    "examples": [
+      "Une équivalence est-elle nécessaire pour un diplôme étranger ?"
+    ],
+    "responses": [
+      "Selon le concours, un diplôme étranger peut devoir être reconnu équivalent par le Ministère de l'Enseignement Supérieur. La décision annuelle précise les pièces à fournir."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Équivalence",
+      "source": "Décisions de concours",
+      "mots_cles": ["diplôme étranger"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_remboursement_droits_concours_49",
+    "examples": [
+      "Les droits de concours sont-ils remboursables ?"
+    ],
+    "responses": [
+      "Les décisions de concours publiées indiquent que les droits d'inscription au concours ne sont pas remboursables."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Frais de concours",
+      "source": "Décisions de concours",
+      "mots_cles": ["remboursement"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_date_limite_master_2026_50",
+    "examples": [
+      "Quelle était la date limite du Master 2026 ?"
+    ],
+    "responses": [
+      "La communication institutionnelle d'août 2026 fixe la date limite de dépôt des candidatures au Master au 29 septembre 2026."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Calendrier 2026",
+      "source": "Site officiel – communiqué 2026",
+      "mots_cles": ["Master", "29 septembre"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_date_limite_alternance_2026_51",
+    "examples": [
+      "Quelle était la date limite de l'alternance 2026 ?"
+    ],
+    "responses": [
+      "La communication institutionnelle d'août 2026 fixe la date limite de dépôt des candidatures en alternance au 30 septembre 2026."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Calendrier 2026",
+      "source": "Site officiel – communiqué 2026",
+      "mots_cles": ["alternance", "30 septembre"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_dates_concours_classiques_2026_52",
+    "examples": [
+      "Quand ont eu lieu les concours classiques 2026 ?"
+    ],
+    "responses": [
+      "Les épreuves classiques 2026 se sont déroulées du 11 au 13 août 2026 selon le cycle. ITT était prévu le 11 août, IPT le 12 août, et TT/CPT le 13 août."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours 2026",
+      "source": "Site officiel – concours 2026",
+      "mots_cles": ["dates"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_centres_concours_2026_53",
+    "examples": [
+      "Dans quelles villes les concours 2026 ont-ils été organisés ?"
+    ],
+    "responses": [
+      "Les centres annoncés étaient Bafoussam, Bamenda, Bertoua, Buéa, Douala, Ebolowa, Garoua, Maroua, Ngaoundéré et Yaoundé."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours 2026",
+      "source": "Site officiel – concours 2026",
+      "mots_cles": ["centres"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_epreuves_itt_2026_54",
+    "examples": [
+      "Quelles étaient les épreuves ITT 2026 ?"
+    ],
+    "responses": [
+      "Le 11 août 2026, ITT avait mathématiques de 8h à 11h, physique/TI de 12h à 15h et langues de 15h30 à 17h30."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours 2026",
+      "source": "Site officiel – concours 2026",
+      "mots_cles": ["ITT", "épreuves"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_epreuves_ipt_2026_55",
+    "examples": [
+      "Quelles étaient les épreuves IPT 2026 ?"
+    ],
+    "responses": [
+      "Le 12 août 2026, IPT avait culture générale de 8h à 11h, mathématiques de 12h à 15h et langues de 15h30 à 17h30."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours 2026",
+      "source": "Site officiel – concours 2026",
+      "mots_cles": ["IPT", "épreuves"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_resultats_concours_56",
+    "examples": [
+      "Où trouver les résultats du concours ?"
+    ],
+    "responses": [
+      "La rubrique officielle « Résultats concours » publie les résultats disponibles et distingue les cycles de Yaoundé et de Buéa."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Résultats",
+      "source": "Site officiel – Résultats",
+      "mots_cles": ["admis"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_admission_titre_2e_annee_57",
+    "examples": [
+      "Peut-on entrer directement en deuxième année ?"
+    ],
+    "responses": [
+      "Oui, certaines décisions prévoient des admissions sur titre en deuxième année. Les diplômes et quotas acceptés dépendent du concours concerné."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Admission",
+      "source": "Décisions annuelles",
+      "mots_cles": ["niveau 2"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_master_concours_58",
+    "examples": [
+      "Le Master est-il accessible sur concours ?"
+    ],
+    "responses": [
+      "Oui. SUP'PTIC organise des concours d'entrée en première année des cycles Master Ingénieur des Télécommunications et Administrateurs des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Master",
+      "source": "Décision Master 2026",
+      "mots_cles": ["concours"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_programme_concours_master_it_59",
+    "examples": [
+      "Quel programme est utilisé au concours Ingénieur des Télécommunications ?"
+    ],
+    "responses": [
+      "Les décisions de concours publiées indiquent les programmes officiels de Licence scientifique pour l'épreuve du concours Ingénieur des Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours Master",
+      "source": "Décisions de concours",
+      "mots_cles": ["programme"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_programme_concours_master_apt_60",
+    "examples": [
+      "Quel programme est utilisé au concours Administrateurs ?"
+    ],
+    "responses": [
+      "Les décisions publiées indiquent les programmes officiels de Licence en économie, droit ou gestion pour le concours Administrateurs des Postes et Télécommunications."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours Master",
+      "source": "Décisions de concours",
+      "mots_cles": ["programme"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_selection_master_61",
+    "examples": [
+      "Comment les candidats Master sont-ils sélectionnés ?"
+    ],
+    "responses": [
+      "Dans les décisions publiées, l'épreuve écrite compte pour 70 % de la moyenne et l'oral pour 30 %. Les coefficients et matières doivent être vérifiés dans la décision de l'année concernée."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Concours Master",
+      "source": "Décisions de concours",
+      "mots_cles": ["sélection"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_fiches_candidature_62",
+    "examples": [
+      "Où trouver les fiches de candidature ?"
+    ],
+    "responses": [
+      "Les fiches et décisions de concours sont regroupées dans la rubrique officielle « Concours SUP'PTIC »."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Candidature",
+      "source": "Site officiel – Concours",
+      "mots_cles": ["fiche"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_frais_itt_camerounais_63",
+    "examples": [
+      "Quel est le coût affiché de l'ITT pour un Camerounais ?"
+    ],
+    "responses": [
+      "La page ITT affiche 525 000 FCFA au total : 10 000 FCFA d'inscription, 10 000 FCFA d'activités culturelles et sportives, 5 000 FCFA d'assurance et 500 000 FCFA de scolarité."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Frais",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["ITT", "525000"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_frais_itt_etranger_64",
+    "examples": [
+      "Quel est le coût affiché de l'ITT pour un étranger ?"
+    ],
+    "responses": [
+      "La page ITT affiche 825 000 FCFA au total : 10 000 FCFA d'inscription, 10 000 FCFA d'activités, 5 000 FCFA d'assurance et 800 000 FCFA de scolarité."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Frais",
+      "source": "Site officiel – ITT",
+      "mots_cles": ["ITT", "étranger"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_frais_master_camerounais_65",
+    "examples": [
+      "Quel est le coût affiché du Master pour un Camerounais ?"
+    ],
+    "responses": [
+      "Les pages de second cycle affichent 625 000 FCFA : 10 000 FCFA d'inscription, 10 000 FCFA d'activités culturelles et sportives, 5 000 FCFA d'assurance et 600 000 FCFA de scolarité."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Frais",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["Master"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_frais_master_etranger_66",
+    "examples": [
+      "Quel est le coût affiché du Master pour un étranger ?"
+    ],
+    "responses": [
+      "Les pages de second cycle affichent 825 000 FCFA : 10 000 FCFA d'inscription, 10 000 FCFA d'activités, 5 000 FCFA d'assurance et 800 000 FCFA de scolarité."
+    ],
+    "metadata": {
+      "categorie": "Inscriptions & Admissions",
+      "sous_theme": "Frais",
+      "source": "Site officiel – Second cycle",
+      "mots_cles": ["Master", "étranger"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_centres_specialises_67",
+    "examples": [
+      "Quels centres spécialisés possède SUP'PTIC ?"
+    ],
+    "responses": [
+      "Le site cite un Centre de Formation CISCO, un Centre de formation Huawei, un Centre d'excellence UIT et la SUP'PTIC Business Academy."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Infrastructure",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["Cisco", "Huawei", "UIT"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_incubateur_68",
+    "examples": [
+      "SUP'PTIC possède-t-elle un incubateur ?"
+    ],
+    "responses": [
+      "Oui. L'école indique disposer d'un incubateur d'entreprise destiné notamment à favoriser l'innovation et l'insertion professionnelle."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Entrepreneuriat",
+      "source": "Site officiel – Accueil",
+      "mots_cles": ["incubateur"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_plateforme_esupptic_69",
+    "examples": [
+      "SUP'PTIC dispose-t-elle d'une plateforme de cours ?"
+    ],
+    "responses": [
+      "Oui. E-SUP'PTIC est la plateforme numérique de cours de l'école. Elle organise les contenus par cycles, semestres et options."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Ressources numériques",
+      "source": "Plateforme E-SUP'PTIC",
+      "mots_cles": ["E-SUP'PTIC"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_horaires_bibliotheque_70",
+    "examples": [
+      "Quels sont les horaires de la bibliothèque ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources institutionnelles publiques consultées au 28 septembre 2026."
+    ],
+    "metadata": {
+      "categorie": "Infrastructures & Ressources",
+      "sous_theme": "Ressources",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["bibliothèque"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_cite_universitaire_71",
+    "examples": [
+      "SUP'PTIC possède-t-elle une cité universitaire ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources institutionnelles publiques consultées. Il ne faut pas présenter un logement universitaire comme un service SUP'PTIC sans source officielle."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Vie étudiante",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["logement"],
+      "date_verification": "2026-09-28"
+    }
+  },
+  {
+    "intent": "faq_restaurants_campus_72",
+    "examples": [
+      "Quels restaurants sont disponibles sur le campus ?"
+    ],
+    "responses": [
+      "Information non disponible dans les sources institutionnelles publiques consultées."
+    ],
+    "metadata": {
+      "categorie": "Vie Étudiante",
+      "sous_theme": "Vie étudiante",
+      "source": "Non disponible publiquement",
+      "mots_cles": ["restauration"],
+      "date_verification": "2026-09-28"
+    }
+  }
+]
