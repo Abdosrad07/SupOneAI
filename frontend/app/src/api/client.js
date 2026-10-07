@@ -6,7 +6,7 @@ const THRESH_MED = 0.68
  * Backend par défaut de l'APK (déploiement Freebuff).
  * Surchargé au build via VITE_API_URL (.env) si besoin.
  */
-export const DEFAULT_API_URL = 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app'
+export const DEFAULT_API_URL = 'https://41542-izlz3lbo7ozzarq81pob2.e2b.app'
 
 const STATUS_LABELS = {
   thinking:   'Réflexion…',

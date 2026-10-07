@@ -219,7 +219,7 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, ser
   )
 }
 
-function Welcome({ suggestions, disabled, onSelect, user }) {
+function Welcome({ suggestions, disabled, onSelect, user, faqCount }) {
   const [greeting, setGreeting] = useState('')
 
   useEffect(() => {
@@ -262,6 +262,12 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
           <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6, maxWidth: 420 }}>
             Posez vos questions sur SUP'PTIC, les formations et la vie étudiante.
           </p>
+          {faqCount != null && (
+            <p style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 10, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)' }}>
+              <StatusDot status="online" />
+              Base de connaissances : {faqCount.toLocaleString('fr-FR')} fiches vérifiées
+            </p>
+          )}
         </div>
 
         {/* Catégories principales */}
@@ -1097,7 +1103,7 @@ export default function App() {
               }}
             >
               {chat.showWelcome ? (
-                <Welcome suggestions={chat.suggestions} disabled={chat.isProcessing} onSelect={chat.sendMessage} user={user} />
+                <Welcome suggestions={chat.suggestions} disabled={chat.isProcessing} onSelect={chat.sendMessage} user={user} faqCount={chat.healthInfo?.faq_count} />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {chat.messages.map(msg => (

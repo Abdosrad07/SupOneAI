@@ -37,9 +37,9 @@ jobs:
       - name: Build frontend
         working-directory: frontend/app
         env:
-          # Par défaut : backend déployé (preview Freebuff).
+          # Par défaut : backend actuel du workspace (base SUP'PTIC 12 017 FAQ).
           # Surcharge possible via la variable de dépôt VITE_API_URL.
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://41542-izlz3lbo7ozzarq81pob2.e2b.app' }}
         run: npm run build
 
       - name: Sync Capacitor
