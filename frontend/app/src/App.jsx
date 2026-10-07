@@ -46,7 +46,7 @@ function SidebarButton({ children, onClick, label, active, danger }) {
    HEADER — compact : [menu] SUP'ONE AI [thème] [profil]
    Le statut serveur / FAQ vit dans la sidebar (navigation appropriée).
    ========================================================================== */
-function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onProfileClick, onLogout, subtleIcons }) {
+function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onLogout, subtleIcons }) {
   return (
     <header style={{
       display: 'flex', alignItems: 'center', gap: 4, height: 56,
@@ -77,7 +77,23 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onP
         </SidebarButton>
 
         {user ? (
-          <UserAvatarButton user={user} onProfileClick={onProfileClick} onLogout={onLogout} />
+          <button
+            type="button" onClick={onLogout} aria-label="Déconnexion"
+            style={{
+              height: 36, padding: '0 14px', marginLeft: 4,
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              borderRadius: 'var(--r-full)', flexShrink: 0,
+              background: 'transparent', border: '1px solid var(--border)',
+              color: 'var(--text-secondary)',
+              fontSize: 'var(--fs-sm)', fontWeight: 600,
+              transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--error-bg)'; e.currentTarget.style.color = 'var(--error)'; e.currentTarget.style.borderColor = 'var(--error-border)' }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
+          >
+            <Svg size={14}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
+            Déconnexion
+          </button>
         ) : (
           <button
             type="button" onClick={onAuthClick}
@@ -100,7 +116,7 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onP
   )
 }
 
-function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, serverStatus, faqCount }) {
+function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick, onNewChat, serverStatus, faqCount }) {
   const [isLoading, setIsLoading] = useState(true)
   const statusLabels = { online: 'En ligne', degraded: 'Service partiel', offline: 'Hors ligne', checking: 'Connexion...' }
 
@@ -154,8 +170,8 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, ser
             onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
           >
-            <IcoPlus /> Nouvelle discussion
-          </button>
+          <IcoPlus /> Nouvelle conversation
+        </button>
         </div>
 
         {/* État du service : visible dans la navigation, pas dans le header */}
@@ -200,7 +216,20 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, ser
           )}
         </div>
 
-        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border-light)' }}>
+        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {onProfileClick && (
+            <button onClick={() => { onProfileClick(); onClose(); }} style={{
+              display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+              padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
+              background: 'transparent', transition: 'background var(--t-fast)',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+            >
+              <Svg size={14}>{stroke('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 1.5)}</Svg>
+              Mon profil
+            </button>
+          )}
           <button onClick={() => { onShowAbout(); onClose(); }} style={{
             display: 'flex', alignItems: 'center', gap: 8, width: '100%',
             padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
@@ -908,48 +937,6 @@ function ProfileModal({ open, onClose, user, onLogout, onSave }) {
   )
 }
 
-function UserAvatarButton({ user, onProfileClick, onLogout }) {
-  const [show, setShow] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const h = e => { if (ref.current && !ref.current.contains(e.target)) setShow(false) }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [])
-
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setShow(!show)} aria-label="Menu du profil" style={{
-        width: 34, height: 34, borderRadius: '50%', marginLeft: 4,
-        background: 'var(--accent-bg)', border: '1px solid var(--accent-border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--accent)',
-      }}>
-        {user.username.charAt(0).toUpperCase()}
-      </button>
-      {show && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', right: 0,
-          background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-          borderRadius: 'var(--r-md)', minWidth: 160, zIndex: 60,
-          animation: 'slideUp .2s ease', padding: '4px',
-          boxShadow: 'var(--shadow-md)',
-        }}>
-          <button onClick={() => { onProfileClick(); setShow(false) }} style={{ width: '100%', textAlign: 'left', minHeight: 40, padding: '0 12px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--text-primary)', background: 'transparent' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >Mon profil</button>
-          <button onClick={() => { onLogout(); setShow(false) }} style={{ width: '100%', textAlign: 'left', minHeight: 40, padding: '0 12px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--error)', background: 'transparent' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--error-bg)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >Déconnexion</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
 export default function App() {
   const chat = useChat()
   const pwa = usePwaInstall()
@@ -963,6 +950,9 @@ export default function App() {
   const [showAbout, setShowAbout] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
+  /* Vrai une fois le token stocké validé (évite d'afficher l'écran de
+     connexion à un utilisateur déjà connecté, sans clignotement). */
+  const [authChecked, setAuthChecked] = useState(false)
   /* Page de transition (neurones 3D) : visible à chaque ouverture */
   const [splashDone, setSplashDone] = useState(false)
   const handleSplashDone = useCallback(() => setSplashDone(true), [])
@@ -971,11 +961,15 @@ export default function App() {
     let cancelled = false
     ;(async () => {
       // Validation réelle du token stocké auprès du backend (/api/auth/me/)
-      const validUser = await validateStoredAuth()
-      if (cancelled) return
-      if (validUser) {
-        setUser(validUser)
-        chat.refreshHistory()
+      try {
+        const validUser = await validateStoredAuth()
+        if (cancelled) return
+        if (validUser) {
+          setUser(validUser)
+          chat.refreshHistory()
+        }
+      } finally {
+        if (!cancelled) setAuthChecked(true)
       }
     })()
     return () => { cancelled = true }
@@ -1004,6 +998,9 @@ export default function App() {
   const handleLogout = () => {
     apiLogout()
     setUser(null)
+    setAuthView('login')
+    setAuthError(null)
+    setSidebarOpen(false)
     chat.resetChat()
   }
 
@@ -1054,6 +1051,7 @@ export default function App() {
           history={isAuthenticating ? null : (chat.history || [])}
           onSelect={chat.loadThread}
           onShowAbout={() => setShowAbout(true)}
+          onProfileClick={() => setShowProfile(true)}
           onNewChat={chat.resetChat}
           serverStatus={chat.serverStatus}
           faqCount={chat.healthInfo?.faq_count}
@@ -1070,23 +1068,44 @@ export default function App() {
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           user={user}
           onAuthClick={() => setAuthView('login')}
-          onProfileClick={() => setShowProfile(true)}
           onLogout={handleLogout}
           subtleIcons={subtleIcons}
         />
 
-        {isAuthenticating ? (
+        {!authChecked ? (
           <LoadingScreen />
-        ) : authView ? (
+        ) : !user ? (
+          /* Écran d'entrée : connexion d'abord, inscription si besoin */
           <AuthPage
-            mode={authView}
+            mode={authView === 'signup' ? 'signup' : 'login'}
             submitting={isAuthenticating}
             serverError={authError}
-            onSwitch={() => { setAuthError(null); setAuthView(authView === 'login' ? 'signup' : 'login') }}
+            onSwitch={() => { setAuthError(null); setAuthView(authView === 'signup' ? 'login' : 'signup') }}
             onLogin={handleLogin}
           />
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, animation: 'fadeIn .3s ease', position: 'relative' }}>
+            {/* Nouvelle conversation : toujours visible, pas cachée dans la sidebar */}
+            <div style={{
+              flexShrink: 0, width: '100%', maxWidth: 'var(--thread-max)', margin: '0 auto',
+              display: 'flex', justifyContent: 'flex-end',
+              padding: '8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left))',
+            }}>
+              <button
+                type="button" onClick={chat.resetChat}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  minHeight: 34, padding: '0 13px', borderRadius: 'var(--r-full)',
+                  background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
+                  color: 'var(--text-secondary)', fontSize: 'var(--fs-xs)', fontWeight: 600,
+                  transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'var(--accent-border)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
+              >
+                <IcoPlus size={14} /> Nouvelle conversation
+              </button>
+            </div>
             <main
               ref={chat.listRef}
               onScroll={handleScroll}

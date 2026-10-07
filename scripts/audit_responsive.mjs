@@ -149,6 +149,31 @@ const measure = (page) =>
 const browser = await chromium.launch();
 const results = [];
 
+/* Le chat est désormais protégé : chaque contexte démarre sur l'écran de
+   connexion. On mesure d'abord les vues publiques (connexion/inscription),
+   puis on authentifie pour mesurer accueil/sidebar/conversation. */
+let creds = { user: 'audit_responsive', pwd: 'Audit12345!' };
+const onAuthPage = (page) => page.getByLabel('Mot de passe', { exact: true }).count().then((n) => n > 0);
+
+async function loginOrRegister(page) {
+  await page.getByLabel("Nom d'utilisateur ou email").fill(creds.user);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(creds.pwd);
+  await page.locator('button[type=submit]').click();
+  await page.waitForTimeout(1500);
+  if ((await page.getByLabel('Message').count()) > 0) return; // connexion OK
+  // Identifiants inconnus → création d'un compte jeton via le formulaire
+  await page.locator('form p button').click(); // bascule « S'inscrire »
+  await page.waitForTimeout(300);
+  creds = { user: 'audit_' + Date.now().toString(36), pwd: 'Audit12345!' };
+  await page.getByLabel("Nom d'utilisateur").fill(creds.user);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(creds.pwd);
+  await page.locator('button[type=submit]').click();
+  await page.waitForTimeout(2500);
+  if ((await page.getByLabel('Message').count()) === 0) {
+    throw new Error('connexion/inscription impossible');
+  }
+}
+
 for (const vp of viewports) {
   const ctx = await browser.newContext({
     viewport: { width: vp.w, height: vp.h },
@@ -165,7 +190,32 @@ for (const vp of viewports) {
   }
   await page.waitForTimeout(900);
 
-  // Vue 1 : accueil (welcome + composer)
+  // Vues publiques : l'app arrive d'abord sur la page de connexion
+  if (await onAuthPage(page)) {
+    try {
+      // Vue : connexion (écran d'entrée)
+      let audit = await measure(page);
+      await page.screenshot({ path: resolve(OUT, `responsive-${vp.name}-connexion.png`) });
+      results.push({ viewport: `${vp.w}x${vp.h}`, view: 'connexion', loadErr, ...audit });
+
+      // Vue : inscription (bascule « S'inscrire »)
+      await page.locator('form p button').click({ timeout: 5000 });
+      await page.waitForTimeout(500);
+      audit = await measure(page);
+      await page.screenshot({ path: resolve(OUT, `responsive-${vp.name}-inscription.png`) });
+      results.push({ viewport: `${vp.w}x${vp.h}`, view: 'inscription', loadErr: null, ...audit });
+
+      // Retour connexion puis authentification réelle
+      await page.locator('form p button').click({ timeout: 5000 });
+      await page.waitForTimeout(300);
+      await loginOrRegister(page);
+      await page.waitForTimeout(600);
+    } catch (e) {
+      results.push({ viewport: `${vp.w}x${vp.h}`, view: 'auth', loadErr: 'auth impossible: ' + String(e).slice(0, 100), hOverflow: 0, offenders: [], clippedText: [], smallTargets: [], smallCount: 0, tinyInputs: [], internalScrollers: [] });
+    }
+  }
+
+  // Vue 1 : accueil (welcome + composer, après connexion)
   let audit = await measure(page);
   await page.screenshot({ path: resolve(OUT, `responsive-${vp.name}-accueil.png`) });
   results.push({ viewport: `${vp.w}x${vp.h}`, view: 'accueil', loadErr, ...audit });
@@ -195,35 +245,7 @@ for (const vp of viewports) {
     results.push({ viewport: `${vp.w}x${vp.h}`, view: 'conversation', loadErr: 'envoi impossible: ' + String(e).slice(0, 100), hOverflow: 0, offenders: [], clippedText: [], smallTargets: [], smallCount: 0, tinyInputs: [], internalScrollers: [] });
   }
 
-  // Vue 4 : connexion (bouton "Connexion" du header)
-  try {
-    await page.getByRole('button', { name: 'Connexion', exact: true }).click({ timeout: 5000 });
-    await page.waitForTimeout(600);
-    audit = await measure(page);
-    await page.screenshot({ path: resolve(OUT, `responsive-${vp.name}-connexion.png`) });
-    results.push({ viewport: `${vp.w}x${vp.h}`, view: 'connexion', loadErr: null, ...audit });
-
-    // Vue 5 : inscription (bascule "S'inscrire")
-    await page.getByRole('button', { name: "S'inscrire" }).click({ timeout: 5000 });
-    await page.waitForTimeout(600);
-    audit = await measure(page);
-    await page.screenshot({ path: resolve(OUT, `responsive-${vp.name}-inscription.png`) });
-    results.push({ viewport: `${vp.w}x${vp.h}`, view: 'inscription', loadErr: null, ...audit });
-  } catch (e) {
-    results.push({
-      viewport: `${vp.w}x${vp.h}`,
-      view: 'auth',
-      loadErr: 'navigation auth impossible: ' + String(e).slice(0, 100),
-      hOverflow: 0,
-      offenders: [],
-      clippedText: [],
-      smallTargets: [],
-      smallCount: 0,
-      tinyInputs: [],
-      internalScrollers: [],
-    });
-  }
-
+  // Vues connexion/inscription déjà capturées au début (écran d'entrée)
   await ctx.close();
 }
 
