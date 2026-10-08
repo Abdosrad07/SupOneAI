@@ -33,7 +33,7 @@ function SidebarButton({ children, onClick, label, active, danger }) {
       type="button" onClick={onClick} aria-label={label} title={label}
       onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{
-        width: 38, height: 38, borderRadius: 'var(--r-sm)',
+        width: 40, height: 40, borderRadius: 'var(--r-sm)',
         background: active ? 'var(--bg-tertiary)' : hov ? 'var(--bg-hover)' : 'transparent',
         transition: 'background var(--t-fast), color var(--t-fast)',
         flexShrink: 0,
@@ -43,14 +43,15 @@ function SidebarButton({ children, onClick, label, active, danger }) {
 }
 
 /* ============================================================================
-   HEADER — compact : [menu] SUP'ONE AI [thème] [profil]
-   Le statut serveur / FAQ vit dans la sidebar (navigation appropriée).
+   HEADER — minimal et aéré : [menu] (logo) SUP'ONE AI .... [déconnexion]
+   Une seule action secondaire visible, en icône compacte (jamais large).
+   Le mode nuit vit dans le menu hamburger, le statut serveur dans la sidebar.
    ========================================================================== */
-function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onLogout, subtleIcons }) {
+function Header({ onToggleSidebar, user, onAuthClick, onLogout, subtleIcons }) {
   return (
     <header style={{
-      display: 'flex', alignItems: 'center', gap: 4, height: 56,
-      padding: '0 10px', paddingTop: 'var(--safe-top)',
+      display: 'flex', alignItems: 'center', gap: 6, height: 56,
+      padding: '0 12px', paddingTop: 'var(--safe-top)',
       background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)',
       flexShrink: 0, zIndex: 10,
     }}>
@@ -58,8 +59,8 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onL
         <IcoMenu />
       </SidebarButton>
 
-      {/* Titre : jamais coupé, jamais surchargé */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 }}>
+      {/* Marque : priorité visuelle — jamais coupée, jamais surchargée */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0, marginLeft: 2 }}>
         <span className="header-logo"><BrandLogo size={26} /></span>
         <h1 style={{
           fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)',
@@ -71,52 +72,45 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onL
         {subtleIcons}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <SidebarButton onClick={onToggleTheme} label={isDark ? 'Mode clair' : 'Mode sombre'}>
-          {isDark ? <IcoSun /> : <IcoMoon />}
-        </SidebarButton>
-
-        {user ? (
-          <button
-            type="button" onClick={onLogout} aria-label="Déconnexion"
-            style={{
-              height: 36, padding: '0 14px', marginLeft: 4,
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              borderRadius: 'var(--r-full)', flexShrink: 0,
-              background: 'transparent', border: '1px solid var(--border)',
-              color: 'var(--text-secondary)',
-              fontSize: 'var(--fs-sm)', fontWeight: 600,
-              transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'var(--error-bg)'; e.currentTarget.style.color = 'var(--error)'; e.currentTarget.style.borderColor = 'var(--error-border)' }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
-          >
-            <Svg size={14}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
-            Déconnexion
-          </button>
-        ) : (
-          <button
-            type="button" onClick={onAuthClick}
-            style={{
-              height: 36, padding: '0 14px', marginLeft: 4,
-              display: 'inline-flex', alignItems: 'center',
-              borderRadius: 'var(--r-full)', flexShrink: 0,
-              background: 'var(--accent-bg)', color: 'var(--accent)',
-              fontSize: 'var(--fs-sm)', fontWeight: 600,
-              transition: 'background var(--t-fast), color var(--t-fast)',
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-border)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'var(--accent-bg)'}
-          >
-            Connexion
-          </button>
-        )}
-      </div>
+      {/* Action secondaire : icône seule, 40 px, n'occupe jamais la largeur */}
+      {user ? (
+        <button
+          type="button" onClick={onLogout} aria-label="Déconnexion" title="Déconnexion"
+          style={{
+            width: 40, height: 40, padding: 0,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            borderRadius: 'var(--r-full)', flexShrink: 0,
+            background: 'transparent', border: '1px solid var(--border)',
+            color: 'var(--text-secondary)',
+            transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.background = 'var(--error-bg)'; e.currentTarget.style.color = 'var(--error)'; e.currentTarget.style.borderColor = 'var(--error-border)' }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
+        >
+          <Svg size={16}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
+        </button>
+      ) : (
+        <button
+          type="button" onClick={onAuthClick}
+          style={{
+            height: 40, padding: '0 16px',
+            display: 'inline-flex', alignItems: 'center',
+            borderRadius: 'var(--r-full)', flexShrink: 0,
+            background: 'var(--accent-bg)', color: 'var(--accent)',
+            fontSize: 'var(--fs-sm)', fontWeight: 600,
+            transition: 'background var(--t-fast), color var(--t-fast)',
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-border)'}
+          onMouseLeave={e => e.currentTarget.style.background = 'var(--accent-bg)'}
+        >
+          Connexion
+        </button>
+      )}
     </header>
   )
 }
 
-function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick, onNewChat, serverStatus, faqCount }) {
+function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick, onNewChat, serverStatus, faqCount, isDark, onToggleTheme }) {
   const [isLoading, setIsLoading] = useState(true)
   const statusLabels = { online: 'En ligne', degraded: 'Service partiel', offline: 'Hors ligne', checking: 'Connexion...' }
 
@@ -230,6 +224,19 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
               Mon profil
             </button>
           )}
+          <button onClick={onToggleTheme} style={{
+            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+            padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
+            background: 'transparent', transition: 'background var(--t-fast)',
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <span style={{ display: 'inline-flex', width: 14, justifyContent: 'center' }}>
+              {isDark ? <IcoSun /> : <IcoMoon />}
+            </span>
+            {isDark ? 'Mode clair' : 'Mode sombre'}
+          </button>
           <button onClick={() => { onShowAbout(); onClose(); }} style={{
             display: 'flex', alignItems: 'center', gap: 8, width: '100%',
             padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
@@ -1055,6 +1062,8 @@ export default function App() {
           onNewChat={chat.resetChat}
           serverStatus={chat.serverStatus}
           faqCount={chat.healthInfo?.faq_count}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
         />
 
         {pwa.showBanner && <InstallBanner onInstall={handleInstall} onDismiss={pwa.dismiss} />}
@@ -1063,8 +1072,6 @@ export default function App() {
         {chat.serverStatus === 'degraded' && <DegradedBanner />}
 
         <Header
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           user={user}
           onAuthClick={() => setAuthView('login')}
@@ -1085,19 +1092,19 @@ export default function App() {
           />
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, animation: 'fadeIn .3s ease', position: 'relative' }}>
-            {/* Nouvelle conversation : toujours visible, pas cachée dans la sidebar */}
+            {/* Nouvelle conversation : contrôle secondaire discret, largeur du contenu */}
             <div style={{
               flexShrink: 0, width: '100%', maxWidth: 'var(--thread-max)', margin: '0 auto',
               display: 'flex', justifyContent: 'flex-end',
-              padding: '8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left))',
+              padding: '10px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left))',
             }}>
               <button
                 type="button" onClick={chat.resetChat}
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  minHeight: 34, padding: '0 13px', borderRadius: 'var(--r-full)',
-                  background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-                  color: 'var(--text-secondary)', fontSize: 'var(--fs-xs)', fontWeight: 600,
+                  display: 'inline-flex', alignItems: 'center', gap: 7,
+                  minHeight: 40, padding: '0 15px', borderRadius: 'var(--r-full)',
+                  background: 'var(--bg-secondary)', border: '1px solid var(--border)',
+                  color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', fontWeight: 500,
                   transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
                 }}
                 onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'var(--accent-border)' }}
