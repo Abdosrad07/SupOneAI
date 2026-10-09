@@ -36,6 +36,7 @@ function normalizeItem(it, index, source = 'backend') {
         : it.name || 'Discussion sans titre'),
     source, // 'backend' | 'local'
     createdAt: it.created_at ?? it.createdAt ?? Date.now(),
+    updatedAt: it.updated_at ?? it.updatedAt ?? it.created_at ?? it.createdAt ?? Date.now(),
     raw: it,
   };
 }
@@ -60,6 +61,43 @@ function writeLocalHistory(entries) {
   }
 }
 
+/** Messages conservés par conversation (borne la taille du localStorage) */
+const MAX_CONV_MESSAGES = 120;
+
+/** Vrai si une entrée locale existe déjà pour cet identifiant */
+function hasLocalEntry(id) {
+  return readLocalHistory().some((it) => it.id === id);
+}
+
+/**
+ * Ajoute des messages à une entrée locale existante, sans doublons (par id :\ * un rechargement ou un traitement asynchrone ne doit jamais dupliquer un
+ * message). Met à jour updated_at pour que la conversation remonte dans la
+ * liste (ordre d'activité décroissante).
+ * Retourne le tableau d'entrées mis à jour, ou null si rien ne change.
+ */
+function appendToLocalEntry(convId, newMessages) {
+  const existing = readLocalHistory();
+  let found = false;
+  const updated = existing.map((it) => {
+    if (it.id !== convId) return it;
+    found = true;
+    const msgs = Array.isArray(it.messages) ? it.messages : [];
+    const seen = new Set(msgs.map((m) => m.id));
+    const toAdd = newMessages.filter((m) => !seen.has(m.id));
+    if (toAdd.length === 0) return it;
+    return {
+      ...it,
+      messages: [...msgs, ...toAdd].slice(-MAX_CONV_MESSAGES),
+      updated_at: Date.now(),
+    };
+  });
+  if (!found) return null;
+  const changed = updated.some((it, i) => it !== existing[i]);
+  if (!changed) return null;
+  writeLocalHistory(updated); // persistance effective des messages
+  return updated;
+}
+
 /**
  * Fusionne les entrées backend et locales en supprimant les doublons.
  * Les entrées backend sont prioritaires ; les locales comblent les trous
@@ -68,9 +106,9 @@ function writeLocalHistory(entries) {
 function mergeHistory(backendItems, localItems) {
   const backendIds = new Set(backendItems.map((i) => i.id));
   const uniqueLocals = localItems.filter((i) => !backendIds.has(i.id));
-  // Backend en tête, puis locaux non encore synchronisés
+  // Conversation la plus récemment active en premier (updatedAt, sinon createdAt)
   return [...backendItems, ...uniqueLocals].sort(
-    (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)
+    (a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0)
   );
 }
 
@@ -90,8 +128,9 @@ export function useChat() {
   const listRef            = useRef(null);
   const userScrolledRef    = useRef(false);
   const lastUserQuestionRef = useRef('');
-  /** Garde la trace de l'id de l'entrée locale en attente de sync backend */
-  const pendingLocalIdRef  = useRef(null);
+  /** Id de la conversation en cours : créée au premier message, conservée
+      jusqu'à « Nouvelle conversation » ou à la sélection d'une autre. */
+  const activeConvIdRef    = useRef(null);
 
   const showWelcome = messages.length === 0;
   const online = serverStatus === 'online' || serverStatus === 'degraded';
@@ -151,19 +190,25 @@ export function useChat() {
       setHistory(merged);
       return merged;
     } catch {
-      // Offline : on affiche ce qu'on a en local
-      setHistory(localItems);
-      return localItems;
+      // Offline : on affiche ce qu'on a en local, trié par activité récente
+      const sorted = [...localItems].sort(
+        (a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0)
+      );
+      setHistory(sorted);
+      return sorted;
     }
   }, []);
 
   /**
-   * Ajoute une entrée dans le localStorage et met à jour l'état en mémoire.
-   * Retourne l'id local généré pour permettre une éventuelle mise à jour ultérieure.
+   * Crée une entrée de conversation dans le localStorage et en mémoire.
+   * Le titre est fixé une fois pour toutes au premier message de l'échange
+   * et n'est jamais modifié par la suite.
+   * Retourne l'id de la conversation.
    */
-  const addLocalHistoryEntry = useCallback((title) => {
-    const localId = `local-${Date.now()}`;
-    const entry   = { id: localId, title, created_at: Date.now() };
+  const addLocalHistoryEntry = useCallback((title, forcedId = null) => {
+    const localId = forcedId || `local-${Date.now()}-${nextId()}`;
+    const now     = Date.now();
+    const entry   = { id: localId, title, created_at: now, updated_at: now, messages: [] };
 
     const existing = readLocalHistory();
     writeLocalHistory([entry, ...existing]);
@@ -178,19 +223,22 @@ export function useChat() {
   }, []);
 
   /**
-   * Met à jour le titre d'une entrée locale existante (ex. : quand la vraie
-   * question est connue après validation).
+   * Enregistre les messages d'une conversation en cours (append sans doublon
+   * par id) et synchronise l'historique en mémoire, trié par activité.
+   * Ne fait rien si l'appartenance est gérée côté backend (pas d'entrée locale).
    */
-  const updateLocalHistoryEntry = useCallback((localId, newTitle) => {
-    const existing = readLocalHistory();
-    const updated  = existing.map((it) =>
-      it.id === localId ? { ...it, title: newTitle } : it
-    );
-    writeLocalHistory(updated);
-
-    setHistory((prev) =>
-      prev.map((it) => (it.id === localId ? { ...it, title: newTitle } : it))
-    );
+  const persistConvMessages = useCallback((convId, convMessages) => {
+    const updated = appendToLocalEntry(convId, convMessages);
+    if (!updated) return;
+    const entry = updated.find((it) => it.id === convId);
+    if (!entry) return;
+    const normalized = normalizeItem(entry, 0, 'local');
+    setHistory((prev) => {
+      const next = [normalized, ...prev.filter((it) => it.id !== convId)];
+      return next.sort(
+        (a, b) => (b.updatedAt ?? b.createdAt ?? 0) - (a.updatedAt ?? a.createdAt ?? 0)
+      );
+    });
   }, []);
 
   // ── Init ─────────────────────────────────────────────────────────────────
@@ -233,9 +281,9 @@ export function useChat() {
    */
   const resetChat = useCallback(() => {
     setMessages([]);
-    userScrolledRef.current   = false;
+    userScrolledRef.current     = false;
     lastUserQuestionRef.current = '';
-    pendingLocalIdRef.current   = null;
+    activeConvIdRef.current     = null; // prochain envoi = nouvelle conversation
     showToastMsg('Nouvelle conversation');
   }, [showToastMsg]);
 
@@ -247,6 +295,7 @@ export function useChat() {
     const success = await deleteHistory();
     if (success) {
       localStorage.removeItem(LOCAL_HISTORY_KEY);
+      activeConvIdRef.current = null;
       setHistory([]);
       showToastMsg("Historique supprimé");
     } else {
@@ -298,16 +347,19 @@ export function useChat() {
         },
       ]);
 
-      // ── Entrée locale : créée dès le premier message de la session ────────
-      // Si aucune entrée n'est encore en attente (nouvelle session), on en crée une.
-      if (!pendingLocalIdRef.current) {
-        const localId = addLocalHistoryEntry(question);
-        pendingLocalIdRef.current = localId;
-      } else {
-        // Mise à jour du titre avec la question courante (la dernière question
-        // est la plus représentative de la conversation en cours)
-        updateLocalHistoryEntry(pendingLocalIdRef.current, question);
+      // ── Conversation en cours ────────────────────────────────────────────
+      // Créée au premier message (titre = 1re question), puis TOUS les messages
+      // suivants y sont ajoutés : jamais de nouvelle entrée dans l'historique
+      // tant que l'utilisateur n'en ouvre pas explicitement une nouvelle.
+      let convId = activeConvIdRef.current;
+      if (!convId) {
+        convId = addLocalHistoryEntry(question);
+        activeConvIdRef.current = convId;
+      } else if (!hasLocalEntry(convId)) {
+        // Thread backend : on suit la conversation avec une entrée locale du même id
+        convId = addLocalHistoryEntry(question, convId);
       }
+      persistConvMessages(convId, [{ id: userMsg.id, role: 'user', content: question }]);
 
       try {
         const result = await ask(question, {
@@ -391,11 +443,15 @@ export function useChat() {
           })
         );
 
-        // Re-sync : le backend a peut-être créé un vrai thread ; on nettoie le local
+        // Enregistre la réponse dans la MÊME conversation (append, sans doublon)
+        const finalText = result.mode === 'gen3' ? result.answer : (result.text ?? '');
+        if (finalText) {
+          persistConvMessages(convId, [{ id: botId, role: 'bot', content: finalText }]);
+        }
+
+        // Re-sync : le backend a peut-être créé un vrai thread ; on nettoie le local.
+        // La conversation en cours reste active — les messages suivants y iront.
         await refreshHistory();
-        // Après refreshHistory, pendingLocalIdRef peut pointer vers une entrée
-        // maintenant gérée côté backend — on le remet à null pour la prochaine session.
-        pendingLocalIdRef.current = null;
       } catch {
         setMessages((m) =>
           m.map((msg) =>
@@ -425,7 +481,7 @@ export function useChat() {
       scrollToBottom,
       refreshHistory,
       addLocalHistoryEntry,
-      updateLocalHistoryEntry,
+      persistConvMessages,
     ]
   );
 
@@ -438,14 +494,26 @@ export function useChat() {
 
   const loadThread = useCallback(
     async (threadId) => {
-      // Thread local (pas de vrai ID backend) : on vide juste la vue
+      // Conversation locale : on recharge TOUS ses messages, dans l'ordre
+      // chronologique où ils ont été enregistrés.
       if (String(threadId).startsWith('local-')) {
-        setMessages([]);
-        userScrolledRef.current   = false;
-        lastUserQuestionRef.current = '';
-        pendingLocalIdRef.current   = threadId; // on le reprend comme session en cours
-        showToastMsg('Discussion locale chargée');
-        return [];
+        const entry  = readLocalHistory().find((it) => it.id === threadId);
+        const stored = Array.isArray(entry?.messages) ? entry.messages : [];
+        const msgs   = stored.map((m) => ({
+          id: m.id ?? nextId(),
+          role: m.role === 'user' ? 'user' : 'bot',
+          status: 'done',
+          content: m.content ?? '',
+        }));
+
+        setMessages(msgs);
+        userScrolledRef.current = false;
+        activeConvIdRef.current = threadId; // on reprend cette conversation
+        const lastUser = [...msgs].reverse().find((x) => x.role === 'user');
+        lastUserQuestionRef.current = lastUser ? lastUser.content : '';
+        if (msgs.length) scrollToBottom(true);
+        showToastMsg(msgs.length ? 'Discussion chargée' : 'Discussion vide');
+        return msgs;
       }
 
       try {
@@ -460,8 +528,8 @@ export function useChat() {
         );
 
         setMessages(msgs);
-        userScrolledRef.current   = false;
-        pendingLocalIdRef.current   = null; // thread backend = plus besoin d'entrée locale
+        userScrolledRef.current = false;
+        activeConvIdRef.current = threadId; // la conversation backend reste la conversation en cours
         scrollToBottom(true);
 
         const lastUser = [...msgs].reverse().find((x) => x.role === 'user');

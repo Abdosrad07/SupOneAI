@@ -26,6 +26,12 @@ function renderMd(text) {
   })
 }
 
+/** Vrai si l'utilisateur est remonté d'au moins 150 px dans le fil :
+    le bouton « descendre » devient alors utile (état mis à jour par
+    useChat.onListScroll avant chaque appel). */
+const shouldShowScrollFab = (el, userScrolledAway) =>
+  Boolean(el) && Boolean(userScrolledAway) && el.scrollHeight - el.scrollTop - el.clientHeight > 150
+
 function SidebarButton({ children, onClick, label, active, danger }) {
   const [hov, setHov] = useState(false)
   return (
@@ -43,16 +49,31 @@ function SidebarButton({ children, onClick, label, active, danger }) {
 }
 
 /* ============================================================================
-   HEADER — minimal et aéré : [menu] (logo) SUP'ONE AI .... [déconnexion]
-   Une seule action secondaire visible, en icône compacte (jamais large).
+   HEADER — moderne et épuré : [menu] (logo) SUP'ONE AI .... [+] [déconnexion]
+   Les deux actions du chat sont côte à côte, sur une même ligne, en icônes
+   40×40 sans bordure circulaire : le « + » reprend l'esprit du bouton de
+   nouvelle conversation de ChatGPT, la déconnexion reste clairement identifiée.
    Le mode nuit vit dans le menu hamburger, le statut serveur dans la sidebar.
    ========================================================================== */
-function Header({ onToggleSidebar, user, onAuthClick, onLogout, subtleIcons }) {
+function Header({ onToggleSidebar, user, onAuthClick, onLogout, onNewChat, subtleIcons }) {
+  const [hovered, setHovered] = useState(null)
+
+  /* Bouton d'action ghost : 40×40, survol subtil, aligné, jamais de cercle épais */
+  const actionStyle = (kind, hoverBg) => ({
+    width: 40, height: 40, padding: 0,
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 10, flexShrink: 0,
+    background: hovered === kind ? hoverBg : 'transparent',
+    color: hovered === kind ? (kind === 'logout' ? 'var(--error)' : 'var(--accent)') : 'var(--text-secondary)',
+    transition: 'background var(--t-fast), color var(--t-fast)',
+  })
+
   return (
     <header style={{
       display: 'flex', alignItems: 'center', gap: 6, height: 56,
       padding: '0 12px', paddingTop: 'var(--safe-top)',
       background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)',
+      boxShadow: '0 1px 2px rgba(8,12,22,.04)',
       flexShrink: 0, zIndex: 10,
     }}>
       <SidebarButton onClick={onToggleSidebar} label="Menu">
@@ -65,30 +86,33 @@ function Header({ onToggleSidebar, user, onAuthClick, onLogout, subtleIcons }) {
         <h1 style={{
           fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)',
           letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-          flexShrink: 0,
+          flexShrink: 1, minWidth: 0,
         }}>
           SUP'ONE AI
         </h1>
         {subtleIcons}
       </div>
 
-      {/* Action secondaire : icône seule, 40 px, n'occupe jamais la largeur */}
+      {/* Actions du chat, côte à côte sur une même ligne */}
       {user ? (
-        <button
-          type="button" onClick={onLogout} aria-label="Déconnexion" title="Déconnexion"
-          style={{
-            width: 40, height: 40, padding: 0,
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            borderRadius: 'var(--r-full)', flexShrink: 0,
-            background: 'transparent', border: '1px solid var(--border)',
-            color: 'var(--text-secondary)',
-            transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'var(--error-bg)'; e.currentTarget.style.color = 'var(--error)'; e.currentTarget.style.borderColor = 'var(--error-border)' }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border)' }}
-        >
-          <Svg size={16}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+          <button
+            type="button" onClick={onNewChat}
+            aria-label="Nouvelle conversation" title="Nouvelle conversation"
+            onMouseEnter={() => setHovered('new')} onMouseLeave={() => setHovered(null)}
+            style={actionStyle('new', 'var(--accent-bg)')}
+          >
+            <IcoPlus size={18} />
+          </button>
+          <button
+            type="button" onClick={onLogout}
+            aria-label="Déconnexion" title="Se déconnecter"
+            onMouseEnter={() => setHovered('logout')} onMouseLeave={() => setHovered(null)}
+            style={actionStyle('logout', 'var(--error-bg)')}
+          >
+            <Svg size={16}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
+          </button>
+        </div>
       ) : (
         <button
           type="button" onClick={onAuthClick}
@@ -128,30 +152,25 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
   if (!open) return null
 
   return (
-    <aside style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex' }}>
+    <aside className="app-sidebar" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 'auto', zIndex: 100, display: 'flex' }}>
       <div style={{
         width: 'var(--sidebar-w)', background: 'var(--bg-secondary)',
         borderRight: '1px solid var(--border-light)',
         display: 'flex', flexDirection: 'column',
+        /* Zones sûres : la barre de statut ne masque pas le titre,
+           les commandes du téléphone ne masquent pas le pied de sidebar. */
+        paddingTop: 'var(--safe-top)',
         animation: 'slideRight .25s cubic-bezier(0.16, 1, 0.3, 1)',
         zIndex: 102,
       }}>
-        <div style={{ padding: '14px 14px 14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text-primary)' }}>Discussions</span>
-          <button onClick={onClose} style={{
-            width: 32, height: 32, borderRadius: 8,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--text-secondary)', background: 'transparent',
-            transition: 'background var(--t-fast)',
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
+        <div style={{ padding: '14px 14px 14px 16px', flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text-primary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Discussions</span>
+          <SidebarButton onClick={onClose} label="Fermer le menu">
             <Svg size={16}>{stroke('M18 6L6 18M6 6l12 12', 1.5)}</Svg>
-          </button>
+          </SidebarButton>
         </div>
 
-        <div style={{ padding: '0 14px 14px' }}>
+        <div style={{ padding: '0 14px 14px', flexShrink: 0 }}>
           <button
             onClick={() => { onNewChat(); onClose(); }}
             style={{
@@ -169,7 +188,7 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
         </div>
 
         {/* État du service : visible dans la navigation, pas dans le header */}
-        <div style={{ margin: '0 14px 12px', padding: '10px 12px', borderRadius: 'var(--r-md)', background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
+        <div style={{ margin: '0 14px 12px', padding: '10px 12px', flexShrink: 0, borderRadius: 'var(--r-md)', background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <StatusDot status={serverStatus} />
             <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-primary)' }}>
@@ -183,7 +202,8 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
           </div>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0 8px' }}>
+        {/* Liste centrale : défile indépendamment des éléments fixes du haut et du bas */}
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 8px' }}>
           {isLoading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 6px' }}>
               {[1,2,3,4,5].map(i => (
@@ -210,7 +230,7 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
           )}
         </div>
 
-        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ padding: '12px 14px', paddingBottom: 'calc(12px + var(--safe-bottom))', flexShrink: 0, borderTop: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 4 }}>
           {onProfileClick && (
             <button onClick={() => { onProfileClick(); onClose(); }} style={{
               display: 'flex', alignItems: 'center', gap: 8, width: '100%',
@@ -255,7 +275,7 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
   )
 }
 
-function Welcome({ suggestions, disabled, onSelect, user, faqCount }) {
+function Welcome({ suggestions, disabled, onSelect, user }) {
   const [greeting, setGreeting] = useState('')
 
   useEffect(() => {
@@ -266,19 +286,14 @@ function Welcome({ suggestions, disabled, onSelect, user, faqCount }) {
 
   if (!greeting) return null
 
-  const categories = [
-    { icon: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z', label: 'Inscriptions & Admissions', query: "Comment s'inscrire à SUP'PTIC ?" },
-    { icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', label: 'Programmes & Filières', query: "Quelles filières propose SUP'PTIC ?" },
-    { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', label: 'Examens & Résultats', query: 'Quand sont les prochains examens et les résultats ?' },
-    { icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', label: 'Vie Étudiante', query: "Comment se passe la vie étudiante à SUP'PTIC ?" },
-  ]
-
+  /* Les questions fréquentes sont le principal élément interactif de l'accueil */
   const faqQuestions = suggestions?.length > 0
     ? suggestions.slice(0, 4)
     : [
-        'Quels sont les frais de scolarité ?',
-        'Quand commencent les inscriptions ?',
-        'Comment consulter mes résultats ?',
+        "Comment m'inscrire à SUP'ONE ?",
+        "Quels programmes propose SUP'ONE ?",
+        'Comment contacter le secrétariat ?',
+        'Quelles sont les dates des examens ?',
       ]
 
   return (
@@ -298,69 +313,30 @@ function Welcome({ suggestions, disabled, onSelect, user, faqCount }) {
           <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6, maxWidth: 420 }}>
             Posez vos questions sur SUP'PTIC, les formations et la vie étudiante.
           </p>
-          {faqCount != null && (
-            <p style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 10, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)' }}>
-              <StatusDot status="online" />
-              Base de connaissances : {faqCount.toLocaleString('fr-FR')} fiches vérifiées
-            </p>
-          )}
         </div>
 
-        {/* Catégories principales */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-          gap: 10, marginTop: 28,
-        }}>
-          {categories.map((cat, i) => (
-            <button
-              key={cat.label} type="button" disabled={disabled}
-              onClick={() => onSelect(cat.query)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10,
-                minHeight: 64, minWidth: 0, padding: '12px 14px', textAlign: 'left',
-                background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-                borderRadius: 'var(--r-md)', color: 'var(--text-primary)',
-                opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer',
-                transition: 'background var(--t-fast), border-color var(--t-fast)',
-                animation: `slideUp .35s ease ${i * 60}ms backwards`,
-              }}
-              onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.borderColor = 'var(--accent-border)' } }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
-            >
-              <div style={{
-                width: 36, height: 36, borderRadius: 'var(--r-sm)', flexShrink: 0,
-                background: 'var(--accent-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--accent)',
-              }}>
-                <Svg size={18}><path d={cat.icon} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>
-              </div>
-              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500, lineHeight: 1.35 }}>{cat.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Questions fréquentes */}
+        {/* Questions fréquentes : cartes sobres, espacées, tactiles */}
         {faqQuestions.length > 0 && (
-          <div style={{ marginTop: 32 }}>
+          <div style={{ marginTop: 26 }}>
             <h3 style={{
               fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)',
               textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10,
             }}>
               Questions fréquentes
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {faqQuestions.map((text, i) => (
                 <button
                   key={text} type="button" disabled={disabled} onClick={() => onSelect(text)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-                    minHeight: 46, padding: '0 14px', textAlign: 'left',
+                    minHeight: 48, padding: '0 14px', textAlign: 'left',
                     background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
                     borderRadius: 'var(--r-md)', color: 'var(--text-primary)',
                     fontSize: 'var(--fs-sm)', opacity: disabled ? 0.5 : 1,
                     cursor: disabled ? 'not-allowed' : 'pointer',
                     transition: 'background var(--t-fast), border-color var(--t-fast)',
-                    animation: `slideUp .35s ease ${(categories.length + i) * 60}ms backwards`,
+                    animation: `slideUp .35s ease ${i * 60}ms backwards`,
                   }}
                   onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.borderColor = 'var(--accent-border)'; e.currentTarget.style.color = 'var(--accent)' } }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.color = 'var(--text-primary)' }}
@@ -726,19 +702,22 @@ function Toast({ message }) {
 }
 
 function ScrollFab({ visible, onClick }) {
+  /* Centré dans la zone de messages (conteneur parent positionné), juste
+     au-dessus de la zone de saisie : ne recouvre jamais le bouton d'envoi ni
+     le champ de texte, quelle que soit la largeur d'écran. */
   return (
     <button
-      type="button" onClick={onClick} aria-label="Descendre"
+      type="button" onClick={onClick}
+      aria-label="Descendre en bas de la conversation" title="Descendre en bas de la conversation"
       style={{
         position: 'absolute',
-        bottom: `calc(80px + var(--safe-bottom) + var(--keyboard-offset))`,
-        right: isNative ? 'max(12px, env(safe-area-inset-right))' : 16,
+        left: '50%', bottom: 12,
         width: 36, height: 36, borderRadius: '50%',
         background: 'var(--bg-secondary)', border: '1px solid var(--border)',
         color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
         boxShadow: 'var(--shadow-sm)', zIndex: 10,
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(8px)',
+        transform: visible ? 'translate(-50%, 0)' : 'translate(-50%, 8px)',
         transition: 'opacity var(--t-base), transform var(--t-base)',
         pointerEvents: visible ? 'auto' : 'none',
       }}
@@ -1018,12 +997,40 @@ export default function App() {
     if (chat.online) chat.showToastMsg('Connexion restaurée')
   }, [chat])
 
+  /* Bouton « descendre » (esprit ChatGPT) : visible uniquement quand
+     l'utilisateur est remonté d'au moins 150 px dans la conversation et
+     masqué dès qu'il est proche du bas. Ne recouvre jamais le bouton
+     d'envoi : il vit dans le conteneur des messages, au-dessus de la saisie. */
   const handleScroll = () => {
     chat.onListScroll()
-    const el = chat.listRef.current
-    if (!el) return
-    setShowScrollFab(el.scrollHeight - el.scrollTop - el.clientHeight < 100)
+    setShowScrollFab(shouldShowScrollFab(chat.listRef.current, chat.userScrolledRef.current))
   }
+
+  // Les nouveaux messages qui arrivent pendant que l'utilisateur consulte
+  // l'historique allongent le fil : recalcul différé (setTimeout) pour ne pas
+  // appeler setState de façon synchrone dans un effet.
+  useEffect(() => {
+    const id = setTimeout(
+      () => setShowScrollFab(shouldShowScrollFab(chat.listRef.current, chat.userScrolledRef.current)),
+      0
+    )
+    return () => clearTimeout(id)
+  }, [chat])
+
+  // Changements de taille : fenêtre, clavier virtuel (visualViewport) et
+  // redimensionnement de la zone de saisie (ResizeObserver sur le fil).
+  useEffect(() => {
+    const sync = () => setShowScrollFab(shouldShowScrollFab(chat.listRef.current, chat.userScrolledRef.current))
+    window.addEventListener('resize', sync)
+    window.visualViewport?.addEventListener('resize', sync)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
+    if (ro && chat.listRef.current) ro.observe(chat.listRef.current)
+    return () => {
+      window.removeEventListener('resize', sync)
+      window.visualViewport?.removeEventListener('resize', sync)
+      ro?.disconnect()
+    }
+  }, [chat])
 
   const handleInstall = async () => {
     const ok = await pwa.install()
@@ -1076,6 +1083,7 @@ export default function App() {
           user={user}
           onAuthClick={() => setAuthView('login')}
           onLogout={handleLogout}
+          onNewChat={chat.resetChat}
           subtleIcons={subtleIcons}
         />
 
@@ -1092,59 +1100,46 @@ export default function App() {
           />
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, animation: 'fadeIn .3s ease', position: 'relative' }}>
-            {/* Nouvelle conversation : contrôle secondaire discret, largeur du contenu */}
+            {/* Fil de discussion : le conteneur porte la largeur du fil et sert
+                de repère de positionnement au bouton « descendre », qui reste
+                ainsi centré dans la zone de messages, au-dessus de la saisie. */}
             <div style={{
-              flexShrink: 0, width: '100%', maxWidth: 'var(--thread-max)', margin: '0 auto',
-              display: 'flex', justifyContent: 'flex-end',
-              padding: '10px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left))',
+              position: 'relative', flex: 1, minHeight: 0,
+              display: 'flex', flexDirection: 'column',
+              width: '100%', maxWidth: isNative ? '100%' : 'var(--thread-max)',
+              margin: '0 auto',
             }}>
-              <button
-                type="button" onClick={chat.resetChat}
+              <main
+                ref={chat.listRef}
+                onScroll={handleScroll}
+                onFocusCapture={e => chat.scrollToBottom()}
+                aria-live="polite"
+                aria-label="Conversation"
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 7,
-                  minHeight: 40, padding: '0 15px', borderRadius: 'var(--r-full)',
-                  background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                  color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', fontWeight: 500,
-                  transition: 'background var(--t-fast), color var(--t-fast), border-color var(--t-fast)',
+                  flex: 1, minHeight: 0, overflowY: 'auto',
+                  padding: isNative ? '12px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))' : '16px 16px 8px',
+                  display: 'flex', flexDirection: 'column',
+                  scrollBehavior: 'smooth',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; e.currentTarget.style.borderColor = 'var(--accent-border)' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.color = 'var(--text-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
               >
-                <IcoPlus size={14} /> Nouvelle conversation
-              </button>
-            </div>
-            <main
-              ref={chat.listRef}
-              onScroll={handleScroll}
-              onFocusCapture={e => chat.scrollToBottom()}
-              aria-live="polite"
-              aria-label="Conversation"
-              style={{
-                flex: 1, overflowY: 'auto',
-                maxWidth: isNative ? '100%' : 'var(--thread-max)',
-                width: '100%', margin: '0 auto',
-                padding: isNative ? '12px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))' : '16px 16px 8px',
-                display: 'flex', flexDirection: 'column',
-                scrollBehavior: 'smooth',
-              }}
-            >
-              {chat.showWelcome ? (
-                <Welcome suggestions={chat.suggestions} disabled={chat.isProcessing} onSelect={chat.sendMessage} user={user} faqCount={chat.healthInfo?.faq_count} />
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {chat.messages.map(msg => (
-                    <MessageBubble
-                      key={msg.id} message={msg}
-                      onCopy={() => chat.showToastMsg('Copie')}
-                      onSubmitFeedback={chat.sendFeedback}
-                      onToast={chat.showToastMsg}
-                    />
-                  ))}
-                </div>
-              )}
-            </main>
+                {chat.showWelcome ? (
+                  <Welcome suggestions={chat.suggestions} disabled={chat.isProcessing} onSelect={chat.sendMessage} user={user} />
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {chat.messages.map(msg => (
+                      <MessageBubble
+                        key={msg.id} message={msg}
+                        onCopy={() => chat.showToastMsg('Copie')}
+                        onSubmitFeedback={chat.sendFeedback}
+                        onToast={chat.showToastMsg}
+                      />
+                    ))}
+                  </div>
+                )}
+              </main>
 
-            <ScrollFab visible={showScrollFab} onClick={() => { chat.scrollToBottom(); setShowScrollFab(false) }} />
+              <ScrollFab visible={showScrollFab} onClick={() => { chat.scrollToBottom(); setShowScrollFab(false) }} />
+            </div>
 
             <Composer
               disabled={chat.isProcessing || chat.serverStatus === 'offline'}

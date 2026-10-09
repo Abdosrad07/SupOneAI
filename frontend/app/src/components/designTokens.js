@@ -155,6 +155,11 @@ export const GLOBAL_STYLE = `
   /* Très petits écrans : le logo cède la place au titre (jamais rogné) */
   @media (max-width: 359px) { .header-logo { display: none; } }
 
+  /* Sidebar : hauteur dynamique (fallback 100vh) — s'adapte à la hauteur
+     réellement visible dans le navigateur, sans être masquée par la barre de
+     statut, les zones système ou les commandes de navigation du téléphone. */
+  .app-sidebar { height: 100vh; height: 100dvh; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
