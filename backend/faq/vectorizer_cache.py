@@ -14,6 +14,8 @@ def reset_vectorizer_files() -> None:
 def rebuild_faq_vectors() -> int:
     """
     Réentraîne le vectorizer et recalcule tous les FAQVector.
+    Recharge ensuite les deux index en mémoire (littéral + char) pour que
+    la prochaine requête voie les nouveaux vecteurs sans redémarrage.
     Retourne le nombre de FAQs vectorisées.
     """
     from chatbot.vectorization import compute_and_store_vectors
@@ -21,4 +23,16 @@ def rebuild_faq_vectors() -> int:
 
     reset_vectorizer_files()
     compute_and_store_vectors()
+
+    try:
+        from chatbot import vector_index
+        vector_index.reload()
+    except Exception:
+        pass
+    try:
+        from chatbot import char_index
+        char_index.reload()
+    except Exception:
+        pass
+
     return FAQVector.objects.count()

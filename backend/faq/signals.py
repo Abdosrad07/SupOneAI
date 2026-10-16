@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import F
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from faq.models import FAQ, FAQVector, Feedback
+from faq.models import FAQ, FAQVector, Feedback, l2_norm
 
 
 def _refresh_index(faq_id):
@@ -68,13 +68,25 @@ def update_faq_vector_on_feedback(sender, instance, created, **kwargs):
         )
         logger.debug("Feedback #%s négatif : score réduit de 30%%", instance.id)
     
-    # Ajuster le norm du vecteur
+    # Ajuster le norm du vecteur.
+    #
+    # CORRECTION : les bornes étaient absolues (plafond 1.0 / plancher 0.1),
+    # comme si les normes TF-IDF étaient toujours ≤ 1. Elles valent en réalité
+    # ~11.7 (vecteurs non normalisés), donc LE PREMIER FEEDBACK POSITIF
+    # écrasait la norme à 1.0. Le cosinus devient alors dot / (1.0 * |q|) : le
+    # score est surévalué puis borné à 1.0, et une FAQ quelconque partageant un
+    # mot courant remporte n'importe quelle question (ex. « Comment allez-vous ? »
+    # répondait à « Comment m'inscrire ? » avec 1.0). On borne désormais la
+    # variation autour de la VRAIE norme du vecteur : ×1.1 / ×0.9 restent
+    # appliqués, mais jamais au-delà de [0.5×, 2×] de la norme réelle.
     if vector_id is not None:
+        true_norm = l2_norm(vector.tfidf_vector)
         new_norm = vector.norm
-        if feedback_type == 'positif':
-            new_norm = min(vector.norm * 1.1, 1.0)
-        elif feedback_type == 'negatif':
-            new_norm = max(vector.norm * 0.9, 0.1)
+        if true_norm > 0:
+            if feedback_type == 'positif':
+                new_norm = min(vector.norm * 1.1, true_norm * 2.0)
+            elif feedback_type == 'negatif':
+                new_norm = max(vector.norm * 0.9, true_norm * 0.5)
 
         if new_norm != vector.norm:
             FAQVector.objects.filter(pk=vector_id).update(norm=new_norm)

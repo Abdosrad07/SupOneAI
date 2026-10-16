@@ -113,10 +113,12 @@ def _validate_llm_answer(answer: str, question: str, contexts: list[dict]) -> st
             logger.warning("[pipeline] Années suspectes dans la réponse LLM : %s", unknown_years)
             return _HALLUCINATION_SUSPECT_MSG
 
-    # 3. Réponse trop longue = possible hors sujet
-    if len(clean) > 500:
+    # 3. Réponse extrêmement longue = possible hors sujet
+    # (limite relevée de 500 → 2000 chars pour laisser place aux réponses
+    #  développées — max_output_tokens=1024, règle « 3 à 8 phrases »)
+    if len(clean) > 2000:
         logger.warning("[pipeline] Réponse LLM trop longue (%d chars), troncation", len(clean))
-        clean = clean[:497] + "…"
+        clean = clean[:1997] + "…"
 
     return clean
 

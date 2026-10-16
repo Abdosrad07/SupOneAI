@@ -20,7 +20,8 @@ _SYSTEM_MESSAGE = (
     "\"Je n'ai pas cette information dans ma base de données SUP'PTIC. "
     "Pour plus de détails, contactez directement le secrétariat.\"\n"
     "4. Tu ne fabriques JAMAIS d'information. Pas d'invention, pas de supposition, pas d'improvisation.\n"
-    "5. Tes réponses sont courtes : 1 à 3 phrases maximum.\n"
+    "5. Tes réponses sont complètes et structurées : développe en 3 à 8 phrases "
+    "(listes à puces quand cela clarifie), sans délayer ni inventer.\n"
     "6. Tu ne donnes JAMAIS de conseils médicaux, juridiques, financiers ou personnels.\n"
     "7. Tu ne réponds qu'aux questions en rapport avec SUP'PTIC (admissions, filières, "
     "examens, vie étudiante, services, infrastructure).\n"
@@ -113,7 +114,7 @@ def _build_user_body(
         parts.append("[HISTORIQUE]")
         for turn in history[-2:]:
             label   = "Étudiant" if turn.get("role") == "user" else "Assistant"
-            content = turn.get("content", "").strip()[:150]
+            content = turn.get("content", "").strip()[:300]
             parts.append(f"{label} : {content}")
         parts.append("")
 
@@ -124,9 +125,9 @@ def _build_user_body(
             cat  = ctx.get("categorie", "Général")
             src  = ctx.get("source", "")
             text = ctx.get("response", "").strip()
-            # Tronquer les contextes trop longs pour éviter la confusion
-            if len(text) > 400:
-                text = text[:400] + "…"
+            # Tronquer les contextes très longs (garde-fou anti-confusion)
+            if len(text) > 1200:
+                text = text[:1200] + "…"
             src_tag = f" | {src}" if src else ""
             parts.append(f"[{i}] {cat}{src_tag}\n{text}")
         parts.append("")
@@ -137,7 +138,9 @@ def _build_user_body(
     parts.append(
         "IMPORTANT : Réponds UNIQUEMENT à partir du [CONTEXTE]. "
         "Si l'information n'y est pas, dis-le clairement. "
-        "Ne fabrique AUCUNE information. Sois concis (1-3 phrases max)."
+        "Ne fabrique AUCUNE information. "
+        "Développe une réponse complète et convaincante (3 à 8 phrases "
+        "ou une liste claire), sans délayer."
     )
     return "\n".join(parts) + "\n"
 

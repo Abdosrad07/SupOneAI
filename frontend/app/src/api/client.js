@@ -486,6 +486,9 @@ export async function askPhase1(question) {
       text:
         "Votre question est proche de plusieurs sujets de notre base, mais la correspondance n'est pas assez fiable. " +
         "Merci de préciser votre demande (par exemple : inscription Licence, frais de scolarité, dates d'examen).",
+      // Sujet le plus proche : le front propose de l'envoyer tel quel
+      // (réponse exacte, score ~1.0) plutôt qu'un cul-de-sac.
+      question: top.question ?? null,
     }
   }
   return {

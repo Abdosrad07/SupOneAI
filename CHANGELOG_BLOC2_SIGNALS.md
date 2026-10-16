@@ -8,11 +8,11 @@
 - Logique d'amélioration:
   - **Feedback positif**:
     - `popularity += 1`
-    - `norm *= 1.1` (augmente jusqu'à 1.0 max)
+    - `norm *= 1.1` (borné à 2× la vraie norme du vecteur)
     - Score inchangé
   - **Feedback négatif**:
     - `popularity -= 1` (min 0)
-    - `norm *= 0.9` (diminue jusqu'à 0.1 min)
+    - `norm *= 0.9` (borné à 0.5× la vraie norme du vecteur)
     - `score_similarite *= 0.7` (réduit de 30% dans la BD)
 
 ### `backend/faq/apps.py`

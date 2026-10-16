@@ -55,6 +55,8 @@ export default function NeuralSplash({ onDone }) {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
+    // jsdom (tests) ne fournit pas de contexte 2D : on laisse le rendu vide.
+    if (!ctx) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const { nodes, edges, pulses } = buildNetwork()
 

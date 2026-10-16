@@ -51,8 +51,9 @@ class FeedbackSignalTests(TestCase):
         self.user = User.objects.create_user(username="bob", password="secret123")
         self.category = Category.objects.create(name="Support")
         self.faq = FAQ.objects.create(question="Q", answer="A", category=self.category)
+        # Norme réaliste et COHÉRENTE avec le vecteur (L2([3, 4]) = 5.0)
         self.vector = FAQVector.objects.create(
-            faq=self.faq, tfidf_vector=[0.1, 0.2], norm=0.5
+            faq=self.faq, tfidf_vector=[3.0, 4.0], norm=5.0
         )
 
     def test_positive_feedback_increments_popularity_and_norm(self):
@@ -66,7 +67,8 @@ class FeedbackSignalTests(TestCase):
         self.faq.refresh_from_db()
         self.vector.refresh_from_db()
         self.assertEqual(self.faq.popularity, 1)
-        self.assertAlmostEqual(self.vector.norm, min(0.5 * 1.1, 1.0), places=5)
+        # ×1.1 appliqué, dans les bornes [0.5×, 2×] de la vraie norme (5.0)
+        self.assertAlmostEqual(self.vector.norm, 5.0 * 1.1, places=5)
 
     def test_negative_feedback_reduces_norm_without_popularity(self):
         Feedback.objects.create(
@@ -79,7 +81,33 @@ class FeedbackSignalTests(TestCase):
         self.faq.refresh_from_db()
         self.vector.refresh_from_db()
         self.assertEqual(self.faq.popularity, 0)
-        self.assertAlmostEqual(self.vector.norm, max(0.5 * 0.9, 0.1), places=5)
+        self.assertAlmostEqual(self.vector.norm, 5.0 * 0.9, places=5)
+
+    def test_positive_feedback_does_not_collapse_a_real_tfidf_norm(self):
+        """
+        RÉGRESSION : l'ancien plafond absolu `min(norm × 1.1, 1.0)` écrasait
+        les normes TF-IDF réelles (~11.7) à 1.0 dès le premier feedback
+        positif → cosinus faussé → la FAQ obtenait 1.0 sur toutes les questions
+        (ex. « Comment allez-vous ? » remportait « Comment m'inscrire ? »).
+        """
+        real_norm = (9.701013565063477 ** 2 + 6.024713039398193 ** 2 + 2.754037618637085 ** 2) ** 0.5
+        faq = FAQ.objects.create(question="Q longue", answer="A longue", category=self.category)
+        vector = FAQVector.objects.create(
+            faq=faq,
+            tfidf_vector=[9.701013565063477, 6.024713039398193, 2.754037618637085],
+            norm=real_norm,
+        )
+        Feedback.objects.create(
+            user=self.user,
+            faq=faq,
+            feedback_type="positif",
+            question_utilisateur="Q",
+            score_similarite=0.9,
+        )
+        vector.refresh_from_db()
+        self.assertNotEqual(vector.norm, 1.0)
+        self.assertAlmostEqual(vector.norm, real_norm * 1.1, places=5)
+        self.assertGreater(vector.norm, 5.0)
 
 
 class ApiTests(APITestCase):

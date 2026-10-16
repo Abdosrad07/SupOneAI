@@ -46,7 +46,7 @@ else:
 # -------------------------------------------------------------------
 _CONFIG_LLM = genai.types.GenerationConfig(
     temperature=0.15,
-    max_output_tokens=300,
+    max_output_tokens=1024,
     top_p=0.80,
     top_k=20,
     candidate_count=1,
@@ -54,7 +54,7 @@ _CONFIG_LLM = genai.types.GenerationConfig(
 
 _CONFIG_DIRECT = genai.types.GenerationConfig(
     temperature=0.1,
-    max_output_tokens=150,
+    max_output_tokens=300,
     top_p=0.85,
     top_k=15,
     candidate_count=1,
@@ -88,7 +88,8 @@ _SYSTEM_INSTRUCTION = (
     "3. SI l'information n'est PAS dans le [CONTEXTE], tu réponds EXACTEMENT : "
     "\"Je n'ai pas cette information dans ma base. Contactez le secrétariat de SUP'PTIC.\"\n"
     "4. Tu ne fabriques JAMAIS d'information. Pas d'invention, pas de supposition.\n"
-    "5. Tes réponses sont courtes : 1 à 3 phrases maximum.\n"
+    "5. Tes réponses sont complètes et structurées : développe en 3 à 8 phrases "
+    "(listes à puces quand cela clarifie), sans délayer ni inventer.\n"
     "6. Tu ne donnes JAMAIS de conseils médicaux, juridiques ou financiers.\n"
     "7. Tu ne réponds qu'aux questions en rapport avec SUP'PTIC.\n"
     "8. Si la question est hors sujet, tu réponds : "

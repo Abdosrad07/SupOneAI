@@ -9,7 +9,9 @@ import { haptic } from './utils/haptics'
 import { GLOBAL_STYLE, KEYFRAMES } from './components/designTokens'
 import AuthPage from './components/AuthPage'
 import NeuralSplash from './components/NeuralSplash'
-import { Svg, stroke, IcoMenu, IcoSun, IcoMoon, IcoHistory, IcoPlus, IcoRefresh, IcoWifiOff, IcoChevDown, IcoChevRight, IcoSend, IcoCopy, IcoCheck, IcoThumbUp, IcoThumbDown, BrandLogo, StatusDot, SubtlePill } from './components/uiPrimitives'
+import ModalShell from './components/ModalShell'
+import FeedbackModal from './components/FeedbackModal'
+import { Svg, stroke, IcoMenu, IcoSun, IcoMoon, IcoHistory, IcoPlus, IcoRefresh, IcoWifiOff, IcoChevDown, IcoChevRight, IcoSend, IcoCopy, IcoCheck, IcoThumbUp, IcoThumbDown, IcoUser, BrandLogo, StatusDot, SubtlePill } from './components/uiPrimitives'
 
 const isNative = Capacitor.isNativePlatform()
 
@@ -49,25 +51,106 @@ function SidebarButton({ children, onClick, label, active, danger }) {
 }
 
 /* ============================================================================
-   HEADER — moderne et épuré : [menu] (logo) SUP'ONE AI .... [+] [déconnexion]
-   Les deux actions du chat sont côte à côte, sur une même ligne, en icônes
-   40×40 sans bordure circulaire : le « + » reprend l'esprit du bouton de
-   nouvelle conversation de ChatGPT, la déconnexion reste clairement identifiée.
+   MENU DE COMPTE — icône profil dans l'en-tête.
+   Regroupe les actions du compte : Profil, Feedback, Déconnexion.
+   Ouvrir le menu (ou cliquer l'icône profil) ne déclenche JAMAIS la
+   déconnexion : celle-ci reste une action explicite, confirmée, dans le menu.
+   ========================================================================== */
+function AccountMenu({ user, onProfile, onFeedback, onLogout }) {
+  const [open, setOpen] = useState(false)
+  const [hov, setHov] = useState(false)
+  const wrapRef = useRef(null)
+  const btnRef = useRef(null)
+
+  // Fermeture : clic extérieur + Échap (focus rendu au bouton)
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setOpen(false); btnRef.current?.focus() }
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const closeThen = (fn) => { setOpen(false); fn() }
+
+  const menuItem = (label, Icon, onClick, danger = false) => (
+    <button
+      type="button" role="menuitem" onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 9, width: '100%',
+        padding: '9px 10px', borderRadius: 6, textAlign: 'left',
+        fontSize: 'var(--fs-sm)', fontWeight: 500,
+        color: danger ? 'var(--error)' : 'var(--text-primary)',
+        background: 'transparent', transition: 'background var(--t-fast)',
+      }}
+      onMouseEnter={e => { e.currentTarget.style.background = danger ? 'var(--error-bg)' : 'var(--bg-hover)' }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+    >
+      <span style={{ display: 'inline-flex', width: 16, justifyContent: 'center', flexShrink: 0 }}>{Icon}</span>
+      {label}
+    </button>
+  )
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }}>
+      <button
+        ref={btnRef}
+        type="button"
+        aria-haspopup="menu" aria-expanded={open}
+        aria-label="Mon compte" title="Mon compte"
+        onClick={() => setOpen(o => !o)}
+        onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+        style={{
+          width: 40, height: 40, padding: 0, borderRadius: 10,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          background: open || hov ? 'var(--accent-bg)' : 'transparent',
+          color: open || hov ? 'var(--accent)' : 'var(--text-secondary)',
+          transition: 'background var(--t-fast), color var(--t-fast)',
+        }}
+      >
+        <IcoUser size={18} />
+      </button>
+      {open && (
+        <div role="menu" aria-label="Menu du compte" style={{
+          position: 'absolute', top: 'calc(100% + 6px)', right: 0, minWidth: 216,
+          padding: 6, borderRadius: 'var(--r-md)',
+          background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
+          boxShadow: 'var(--shadow-md)', zIndex: 150,
+          animation: 'slideUp .15s ease',
+        }}>
+          <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border-light)', marginBottom: 4 }}>
+            <p style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.username}</p>
+            {user.email && (
+              <p style={{ fontSize: 11.5, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</p>
+            )}
+          </div>
+          {menuItem('Profil', <IcoUser size={15} />, () => closeThen(onProfile))}
+          {menuItem('Feedback', <Svg size={15}>{stroke('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 1.5)}</Svg>, () => closeThen(onFeedback))}
+          <div style={{ height: 1, background: 'var(--border-light)', margin: '4px 2px' }} />
+          {menuItem('Déconnexion', <Svg size={15}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>, () => closeThen(onLogout), true)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ============================================================================
+   HEADER — moderne et épuré : [menu] (logo) SUP'ONE AI .... [menu de compte]
+   Le bouton « nouvelle conversation » a été retiré de l'en-tête : l'action
+   existe déjà dans la sidebar (menu à trois barres) — pas de duplication.
+   La déconnexion n'est plus un bouton isolé : elle vit dans le menu de compte,
+   après ouverture explicite (jamais de déconnexion accidentelle).
    Le mode nuit vit dans le menu hamburger, le statut serveur dans la sidebar.
    ========================================================================== */
-function Header({ onToggleSidebar, user, onAuthClick, onLogout, onNewChat, subtleIcons }) {
-  const [hovered, setHovered] = useState(null)
-
-  /* Bouton d'action ghost : 40×40, survol subtil, aligné, jamais de cercle épais */
-  const actionStyle = (kind, hoverBg) => ({
-    width: 40, height: 40, padding: 0,
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    borderRadius: 10, flexShrink: 0,
-    background: hovered === kind ? hoverBg : 'transparent',
-    color: hovered === kind ? (kind === 'logout' ? 'var(--error)' : 'var(--accent)') : 'var(--text-secondary)',
-    transition: 'background var(--t-fast), color var(--t-fast)',
-  })
-
+function Header({ onToggleSidebar, user, onAuthClick, onProfile, onFeedback, onLogout, subtleIcons }) {
   return (
     <header style={{
       display: 'flex', alignItems: 'center', gap: 6, height: 56,
@@ -93,26 +176,9 @@ function Header({ onToggleSidebar, user, onAuthClick, onLogout, onNewChat, subtl
         {subtleIcons}
       </div>
 
-      {/* Actions du chat, côte à côte sur une même ligne */}
+      {/* Compte : un seul accès — icône profil ouvrant le menu de compte */}
       {user ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-          <button
-            type="button" onClick={onNewChat}
-            aria-label="Nouvelle conversation" title="Nouvelle conversation"
-            onMouseEnter={() => setHovered('new')} onMouseLeave={() => setHovered(null)}
-            style={actionStyle('new', 'var(--accent-bg)')}
-          >
-            <IcoPlus size={18} />
-          </button>
-          <button
-            type="button" onClick={onLogout}
-            aria-label="Déconnexion" title="Se déconnecter"
-            onMouseEnter={() => setHovered('logout')} onMouseLeave={() => setHovered(null)}
-            style={actionStyle('logout', 'var(--error-bg)')}
-          >
-            <Svg size={16}>{stroke('M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10', 1.5)}</Svg>
-          </button>
-        </div>
+        <AccountMenu user={user} onProfile={onProfile} onFeedback={onFeedback} onLogout={onLogout} />
       ) : (
         <button
           type="button" onClick={onAuthClick}
@@ -134,7 +200,7 @@ function Header({ onToggleSidebar, user, onAuthClick, onLogout, onNewChat, subtl
   )
 }
 
-function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick, onNewChat, serverStatus, faqCount, isDark, onToggleTheme }) {
+function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, serverStatus, faqCount, isDark, onToggleTheme }) {
   const [isLoading, setIsLoading] = useState(true)
   const statusLabels = { online: 'En ligne', degraded: 'Service partiel', offline: 'Hors ligne', checking: 'Connexion...' }
 
@@ -231,19 +297,6 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onProfileClick
         </div>
 
         <div style={{ padding: '12px 14px', paddingBottom: 'calc(12px + var(--safe-bottom))', flexShrink: 0, borderTop: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {onProfileClick && (
-            <button onClick={() => { onProfileClick(); onClose(); }} style={{
-              display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-              padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
-              background: 'transparent', transition: 'background var(--t-fast)',
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-            >
-              <Svg size={14}>{stroke('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 1.5)}</Svg>
-              Mon profil
-            </button>
-          )}
           <button onClick={onToggleTheme} style={{
             display: 'flex', alignItems: 'center', gap: 8, width: '100%',
             padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
@@ -370,11 +423,15 @@ function TypingDots({ label }) {
   )
 }
 
-function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) {
+/* Rangée d'actions « Utile → Pas utile → (Copier) ».
+   `children` reçoit le bouton « Copier » : il est rendu DANS cette rangée,
+   immédiatement après « Pas utile ». Le formulaire de feedback ne vit plus
+   ici : il s'ouvre dans une modale centrée (FeedbackModal/ModalShell), donc
+   la rangée ne bouge jamais à l'ouverture. */
+function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast, children }) {
   const [vote, setVote] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [showForm, setShowForm] = useState(false)
-  const [comment, setComment] = useState('')
 
   if (!userQuestion) return null
 
@@ -394,7 +451,7 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
   }
 
   return (
-    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+    <>
       {[
         { type: 'positif', Icon: IcoThumbUp, label: 'Utile' },
         { type: 'negatif', Icon: IcoThumbDown, label: 'Pas utile' },
@@ -406,29 +463,19 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
           <Icon /> {label}
         </FbBtn>
       ))}
+      {children}
+      {/* Formulaire « Pas utile » en modale centrée : sorti de la rangée */}
       {showForm && !vote && (
-        <div style={{
-          width: '100%', marginTop: 8, padding: '12px',
-          background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-          borderRadius: 8, animation: 'slideUp .2s ease',
-        }}>
-          <textarea
-            value={comment} onChange={e => setComment(e.target.value)}
-            placeholder="Dites-nous ce qui pourrait être amélioré…" rows={2} maxLength={500}
-            style={{
-              width: '100%', padding: '8px 10px', borderRadius: 6,
-              border: '1px solid var(--border)', background: 'var(--bg-input)',
-              color: 'var(--text-primary)', fontSize: 16, resize: 'none',
-              outline: 'none', fontFamily: 'inherit',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>
-            <button onClick={() => setShowForm(false)} style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', padding: '8px 12px', borderRadius: 6 }}>Annuler</button>
-            <button onClick={() => send('negatif', comment.trim())} disabled={submitting} style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--on-accent)', background: 'var(--accent)', padding: '8px 14px', borderRadius: 6 }}>Envoyer</button>
-          </div>
-        </div>
+        <FeedbackModal
+          open
+          onClose={() => setShowForm(false)}
+          context={{ faqId, question: userQuestion, score }}
+          onSubmit={onSubmitFeedback}
+          onVoted={setVote}
+          onToast={onToast}
+        />
       )}
-    </div>
+    </>
   )
 }
 
@@ -439,6 +486,7 @@ function FbBtn({ children, onClick, active, disabled }) {
       onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', borderRadius: 6,
+        minHeight: 28, /* cible tactile ≥ 24 px (WCAG 2.5.8) sans alourdir la rangée */
         fontSize: 12, color: active ? 'var(--accent)' : 'var(--text-tertiary)',
         background: active ? 'var(--accent-bg)' : hov ? 'var(--bg-tertiary)' : 'transparent',
         transition: 'background var(--t-fast), color var(--t-fast)',
@@ -447,6 +495,36 @@ function FbBtn({ children, onClick, active, disabled }) {
     >{children}</button>
   )
 }
+
+/* Puce de suggestion cliquable : réutilisée par les blocs « low » et
+   « medium » pour transformer un cul-de-sac en raccourci vers la réponse. */
+function SuggestionChip({ text, onClick, disabled }) {
+  return (
+    <button
+      type="button" disabled={disabled} onClick={onClick}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 6,
+        minHeight: 34, padding: '6px 12px', textAlign: 'left',
+        background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
+        borderRadius: 'var(--r-full)', color: 'var(--text-primary)',
+        fontSize: 'var(--fs-xs)', fontWeight: 600,
+        opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer',
+        transition: 'background var(--t-fast), border-color var(--t-fast), color var(--t-fast)',
+      }}
+      onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.borderColor = 'var(--accent-border)'; e.currentTarget.style.color = 'var(--accent)' } }}
+      onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.color = 'var(--text-primary)' }}
+    >
+      <span aria-hidden style={{ color: 'var(--accent)' }}>›</span> {text}
+    </button>
+  )
+}
+
+/* Exemples proposés quand rien ne correspond (mode « low ») */
+const LOW_SUGGESTIONS = [
+  "Comment m'inscrire à SUP'PTIC ?",
+  'Quels sont les frais de scolarité ?',
+  'Quelles sont les dates des examens ?',
+]
 
 function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
   const [copied, setCopied] = useState(false)
@@ -460,6 +538,26 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
       setTimeout(() => setCopied(false), 2000)
     } catch {}
   }
+
+  /* « Copier » : rendu dans la rangée d'actions, juste après « Pas utile ».
+     Défini une seule fois pour rester à la même place que le formulaire de
+     feedback s'ouvre ou non (il n'est plus jamais inséré dans la rangée). */
+  const copyBtn = (
+    <button
+      type="button" onClick={handleCopy} aria-label="Copier"
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 8px',
+        borderRadius: 6, fontSize: 12, minHeight: 28,
+        color: copied ? 'var(--accent)' : 'var(--text-tertiary)',
+        background: copied ? 'var(--accent-bg)' : 'transparent',
+        transition: 'background var(--t-fast), color var(--t-fast)',
+      }}
+      onMouseEnter={e => { if (!copied) e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
+      onMouseLeave={e => { if (!copied) e.currentTarget.style.background = 'transparent'; }}
+    >
+      {copied ? <><IcoCheck /> Copie</> : <><IcoCopy /> Copier</>}
+    </button>
+  )
 
   if (message.role === 'user') {
     return (
@@ -547,6 +645,29 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
             </>
           )}
 
+          {message.mode === 'medium' && message.faqQuestion && (
+            <div style={{
+              marginTop: 14, padding: '14px',
+              background: 'var(--bg-secondary)', borderRadius: 8,
+              border: '1px solid var(--border-light)',
+              fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
+              animation: 'slideUp .25s ease',
+            }}>
+              <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8, fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                Sujet le plus proche
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <SuggestionChip
+                  text={message.faqQuestion}
+                  onClick={() => chatActionsRef.current?.sendMessage(message.faqQuestion)}
+                />
+              </div>
+              <p style={{ marginTop: 10, fontSize: 'var(--fs-xs)', lineHeight: 1.6 }}>
+                Sinon reformulez votre demande avec des termes plus précis.
+              </p>
+            </div>
+          )}
+
           {message.mode === 'low' && (
             <div style={{
               marginTop: 14, padding: '14px',
@@ -556,44 +677,43 @@ function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
               animation: 'slideUp .25s ease',
             }}>
               <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8, fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Suggestions
+                Essayez plutôt
               </p>
-              <ul style={{ paddingLeft: 18, lineHeight: 1.8, listStyleType: 'disc' }}>
-                <li>Précisez votre demande (ex : « frais de scolarité ITT »)</li>
-                <li>Reformulez avec d'autres mots</li>
-                <li>Contactez le secrétariat : <a href="mailto:support@e-supptic.cm" style={{ color: 'var(--accent)', textDecoration: 'none' }}>support@e-supptic.cm</a></li>
-              </ul>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {LOW_SUGGESTIONS.map(text => (
+                  <SuggestionChip
+                    key={text} text={text}
+                    onClick={() => chatActionsRef.current?.sendMessage(text)}
+                  />
+                ))}
+              </div>
+              <p style={{ marginTop: 10, fontSize: 'var(--fs-xs)', lineHeight: 1.6 }}>
+                Ou reformulez avec d'autres mots. Contact :{' '}
+                <a href="mailto:support@e-supptic.cm" style={{ color: 'var(--accent)', textDecoration: 'none' }}>support@e-supptic.cm</a>
+              </p>
             </div>
           )}
         </div>
 
-        {/* Feedback uniquement sur les réponses FAQ : l'API exige une FAQ résolvable */}
-        {done && message.content && message.mode === 'faq' && (
-          <FeedbackBar
-            faqId={message.faqId}
-            userQuestion={message.userQuestion}
-            score={message.score}
-            onSubmitFeedback={onSubmitFeedback}
-            onToast={onToast}
-          />
-        )}
-
+        {/* Une SEULE rangée d'actions : Utile → Pas utile → Copier.
+            Le formulaire de feedback s'ouvre en modale : la rangée (et donc
+            « Copier ») ne bouge pas à l'ouverture. Le feedback n'est proposé
+            que sur les réponses FAQ (l'API exige une FAQ résolvable). */}
         {done && message.content && (
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: 6 }}>
-            <button
-              type="button" onClick={handleCopy} aria-label="Copier"
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 8px',
-                borderRadius: 6, fontSize: 12,
-                color: copied ? 'var(--accent)' : 'var(--text-tertiary)',
-                background: copied ? 'var(--accent-bg)' : 'transparent',
-                transition: 'background var(--t-fast), color var(--t-fast)',
-              }}
-              onMouseEnter={e => { if (!copied) e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
-              onMouseLeave={e => { if (!copied) e.currentTarget.style.background = 'transparent'; }}
-            >
-              {copied ? <><IcoCheck /> Copie</> : <><IcoCopy /> Copier</>}
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, flexWrap: 'wrap' }}>
+            {message.mode === 'faq' && message.userQuestion ? (
+              <FeedbackBar
+                faqId={message.faqId}
+                userQuestion={message.userQuestion}
+                score={message.score}
+                onSubmitFeedback={onSubmitFeedback}
+                onToast={onToast}
+              >
+                {copyBtn}
+              </FeedbackBar>
+            ) : (
+              copyBtn
+            )}
           </div>
         )}
       </div>
@@ -808,17 +928,10 @@ function DegradedBanner() {
 function AboutModal({ open, onClose }) {
   if (!open) return null
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'var(--overlay)', animation: 'fadeIn .2s ease',
-    }}>
-      <div style={{
-        width: '100%', maxWidth: 440, padding: 28, borderRadius: 'var(--r-lg)',
-        background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-        boxShadow: 'var(--shadow-md)', position: 'relative',
-        animation: 'slideUp .25s cubic-bezier(0.16, 1, 0.3, 1)',
-      }}>
-        <button onClick={onClose} style={{
+    /* Modale sur le socle commun : fond assombri/flouté, interactions derrière
+       bloquées, focus piégé, Échap et clic extérieur pour fermer. */
+    <ModalShell open={open} onClose={onClose} maxWidth={440} labelledBy="about-title">
+        <button onClick={onClose} aria-label="Fermer" style={{
           position: 'absolute', top: 12, right: 12,
           width: 28, height: 28, borderRadius: 6,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -836,7 +949,7 @@ function AboutModal({ open, onClose }) {
           }}>
             <BrandLogo size={40} />
           </div>
-          <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>SUP'ONE AI</h2>
+          <h2 id="about-title" style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>SUP'ONE AI</h2>
         </div>
         <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
           Assistant virtuel intelligent pour SUP'PTIC. Développé par l'équipe SUP'ONE.
@@ -847,8 +960,7 @@ function AboutModal({ open, onClose }) {
         <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           Plus d'infos : <a href="https://e-supptic.cm/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>e-supptic.cm</a>
         </p>
-      </div>
-    </div>
+    </ModalShell>
   )
 }
 
@@ -871,16 +983,10 @@ function ProfileModal({ open, onClose, user, onLogout, onSave }) {
   }
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'var(--overlay)', animation: 'fadeIn .2s ease',
-    }}>
-      <div style={{
-        width: '100%', maxWidth: 360, padding: 28, borderRadius: 'var(--r-lg)',
-        background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-        position: 'relative', animation: 'slideUp .25s cubic-bezier(0.16, 1, 0.3, 1)', textAlign: 'center',
-      }}>
-        <button onClick={onClose} style={{
+    /* Modale sur le socle commun : focus piégé, Échap, arrière-plan inerte */
+    <ModalShell open={open} onClose={onClose} maxWidth={360} label="Profil">
+      <div style={{ textAlign: 'center' }}>
+        <button onClick={onClose} aria-label="Fermer" style={{
           position: 'absolute', top: 12, right: 12,
           width: 28, height: 28, borderRadius: 6,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -919,7 +1025,7 @@ function ProfileModal({ open, onClose, user, onLogout, onSave }) {
           </div>
         )}
       </div>
-    </div>
+    </ModalShell>
   )
 }
 
@@ -935,6 +1041,9 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
+  /* Menu de compte : feedback global + confirmation de déconnexion */
+  const [showFeedback, setShowFeedback] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
   /* Vrai une fois le token stocké validé (évite d'afficher l'écran de
      connexion à un utilisateur déjà connecté, sans clignotement). */
@@ -1039,6 +1148,12 @@ export default function App() {
 
   const theme = isDark ? 'dark' : 'light'
 
+  /* Handlers stables pour les modales : l'accès à `chat` se fait à l'exécution
+     du handler (pas pendant le rendu), conformément aux règles react-hooks
+     sur les objets qui exposent des refs. */
+  const handleSendFeedback = (payload) => chat.sendFeedback(payload)
+  const handleToastMsg = (msg) => chat.showToastMsg(msg)
+
   /* Pipeline courant : pilule discrète dans le header, masquée sur petits écrans */
   const SUBTLE_STATUS = {
     'Pipeline IA actif': { text: 'IA avancée', tone: 'accent' },
@@ -1065,7 +1180,6 @@ export default function App() {
           history={isAuthenticating ? null : (chat.history || [])}
           onSelect={chat.loadThread}
           onShowAbout={() => setShowAbout(true)}
-          onProfileClick={() => setShowProfile(true)}
           onNewChat={chat.resetChat}
           serverStatus={chat.serverStatus}
           faqCount={chat.healthInfo?.faq_count}
@@ -1082,8 +1196,9 @@ export default function App() {
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           user={user}
           onAuthClick={() => setAuthView('login')}
-          onLogout={handleLogout}
-          onNewChat={chat.resetChat}
+          onProfile={() => setShowProfile(true)}
+          onFeedback={() => setShowFeedback(true)}
+          onLogout={() => setConfirmLogout(true)}
           subtleIcons={subtleIcons}
         />
 
@@ -1130,8 +1245,8 @@ export default function App() {
                       <MessageBubble
                         key={msg.id} message={msg}
                         onCopy={() => chat.showToastMsg('Copie')}
-                        onSubmitFeedback={chat.sendFeedback}
-                        onToast={chat.showToastMsg}
+                        onSubmitFeedback={handleSendFeedback}
+                        onToast={handleToastMsg}
                       />
                     ))}
                   </div>
@@ -1151,7 +1266,44 @@ export default function App() {
 
         <Toast message={chat.toast} />
         <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
-        <ProfileModal open={showProfile} onClose={() => setShowProfile(false)} user={user} onLogout={handleLogout} onSave={(u) => { setUser(u); chat.showToastMsg('Profil mis à jour'); }} />
+        <ProfileModal
+          open={showProfile} onClose={() => setShowProfile(false)} user={user}
+          onLogout={() => setConfirmLogout(true)}
+          onSave={(u) => { setUser(u); chat.showToastMsg('Profil mis à jour'); }}
+        />
+        {/* Feedback global (menu de compte → « Feedback ») */}
+        {showFeedback && (
+          <FeedbackModal
+            open
+            onClose={() => setShowFeedback(false)}
+            onSubmit={handleSendFeedback}
+            onToast={handleToastMsg}
+          />
+        )}
+        {/* Déconnexion : action explicite, confirmée — jamais déclenchée par
+            l'ouverture du menu ni par un clic sur l'icône de compte */}
+        <ModalShell open={confirmLogout} onClose={() => setConfirmLogout(false)} maxWidth={380} labelledBy="logout-confirm-title">
+          <h2 id="logout-confirm-title" style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
+            Se déconnecter ?
+          </h2>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginTop: 8, lineHeight: 1.55 }}>
+            Vous devrez vous reconnecter pour accéder à nouveau à vos conversations.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+            <button
+              type="button" onClick={() => setConfirmLogout(false)}
+              style={{ minHeight: 40, padding: '0 14px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}
+            >
+              Annuler
+            </button>
+            <button
+              type="button" onClick={() => { setConfirmLogout(false); handleLogout() }}
+              style={{ minHeight: 40, padding: '0 16px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', fontWeight: 600, background: 'var(--error)', color: '#ffffff' }}
+            >
+              Déconnexion
+            </button>
+          </div>
+        </ModalShell>
       </div>
     </>
   )

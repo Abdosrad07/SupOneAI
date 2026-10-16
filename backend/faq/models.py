@@ -43,6 +43,31 @@ class FAQ(models.Model):
         return self.question[:100]
 
 
+def l2_norm(payload):
+    """
+    Norme L2 réelle d'un vecteur stocké (dict creux {indice: poids} ou
+    liste dense).
+
+    Utile pour contrôler la valeur de `FAQVector.norm` : c'est elle qui sert
+    de dénominateur dans le score cosinus, une valeur fausse fait exploser
+    le score (voir faq.signals / chatbot.vector_index).
+    """
+    if isinstance(payload, dict):
+        values = payload.values()
+    elif isinstance(payload, (list, tuple)):
+        values = payload
+    else:
+        return 0.0
+    total = 0.0
+    for value in values:
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            return 0.0
+        total += v * v
+    return total ** 0.5
+
+
 class FAQVector(models.Model):
     """
     Vecteurs TF-IDF pré-calculés pour chaque FAQ.

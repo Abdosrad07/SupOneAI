@@ -438,6 +438,8 @@ export function useChat() {
               statusLabel: null,
               content: result.text,
               mode: result.mode,
+              // Sujet le plus proche (mode medium) : proposé comme suggestion cliquable
+              faqQuestion: result.question ?? null,
               userQuestion: question,
             };
           })
