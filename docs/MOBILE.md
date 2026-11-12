@@ -86,7 +86,7 @@ notepad .env
 
 | Scénario | `VITE_API_URL` |
 |----------|----------------|
-| **Backend déployé (défaut)** | `https://8000-izlz3lbo7ozzarq81pob2.e2b.app` |
+| **Backend déployé (défaut)** | `https://8000-c58dbed0-9ab8-4757-b711-0bfadadd0c35.daytonaproxy01.net` |
 | Émulateur + backend local PC | `http://10.0.2.2:8001` |
 | Téléphone + PC même Wi-Fi | `http://192.168.x.x:8001` (IP LAN du PC) |
 

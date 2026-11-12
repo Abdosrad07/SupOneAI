@@ -5,7 +5,7 @@
   "server": {
     "androidScheme": "https",
     "cleartext": true,
-    "allowNavigation": ["https://*.e2b.app", "https://*.railway.app", "http://10.0.2.2:*"]
+    "allowNavigation": ["https://*.e2b.app", "https://*.daytonaproxy01.net", "https://*.railway.app", "http://10.0.2.2:*"]
   },
   "android": {
     "allowMixedContent": true,

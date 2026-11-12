@@ -37,7 +37,7 @@ jobs:
         env:
           # Par défaut : backend déployé (preview Freebuff).
           # Surcharge possible via la variable de dépôt VITE_API_URL.
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-c58dbed0-9ab8-4757-b711-0bfadadd0c35.daytonaproxy01.net' }}
         run: npm run build
 
       - name: Sync Capacitor
