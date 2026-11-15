@@ -5,7 +5,8 @@ Guide pas à pas pour mettre en production le chatbot SUP'PTIC.
 | Composant | Plateforme | Fichiers de config |
 |-----------|------------|-------------------|
 | **Serveur dédié / VPS** | **Docker Compose** (recommandé on-premise) | `docker-compose.yml`, `deploy/docker.env.example` — **[DOCKER.md](DOCKER.md)** |
-| **Backend API** (Django + Postgres) | [Railway](https://railway.app) | `railway.json`, `nixpacks.toml`, `deploy/railway.env.example` |
+| **Backend API** (instance de dev hébergée) | Preview managée Freebuff (Gunicorn + SQLite) | `scripts/setup_backend_preview.sh`, `scripts/serve_backend_preview.sh` — **[§1.0](#10-instance-hébergée-par-freebuff-dev)** |
+| **Backend API** (production, Django + Postgres) | [Railway](https://railway.app) | `railway.json`, `nixpacks.toml`, `deploy/railway.env.example` |
 | **Frontend PWA** (React + Vite) | [Netlify](https://netlify.com) (recommandé) ou [Vercel](https://vercel.com) | `frontend/app/netlify.toml`, `frontend/app/vercel.json` |
 | **APK Android** | Build local (Capacitor) | [MOBILE.md](MOBILE.md) |
 | **CI** | GitHub Actions | `.github/workflows/ci.yml` |
@@ -24,6 +25,37 @@ Utilisateur (navigateur / APK)
 │  (PWA statique)   │                 │  Gunicorn + Gen3   │
 └───────────────────┘                 └────────────────────┘
 ```
+
+---
+
+## 1.0 Instance hébergée par Freebuff (dev)
+
+Une instance **Phase 1** (TF-IDF, sans Gen3/torch) tourne dans l'espace de travail
+et est joignable publiquement :
+
+| Élément | Valeur |
+|---------|--------|
+| URL de l'API | `https://8000-e788ba14-5faa-42dc-83a0-16dbf7624ab3.daytonaproxy01.net` |
+| Health | `GET /api/health/` → `status: ok`, `phase1: ready`, 11 800 FAQ |
+| DB | SQLite `backend/db.sqlite3` (persistée dans l'espace de travail) |
+| Secrets | `SECRET_KEY` généré une fois dans `.venv/.django_secret_key` |
+| CORS | `EDGE_CORS=1` : le proxy de preview émet déjà `Access-Control-Allow-Origin`. Django ne doit pas en ajouter un second, sinon le WebView rejette la réponse (« multiple values ») |
+
+Démarrage (déjà enregistré comme commandes de preview) :
+
+```bash
+sh scripts/setup_backend_preview.sh      # venv + requirements.web.txt + migrate
+sh scripts/serve_backend_preview.sh      # Gunicorn sur 0.0.0.0:$PORT
+```
+
+> **Limite** : cette URL est liée à l'espace de travail Freebuff. Si l'espace est
+> supprimé, elle meurt (comme l'ancienne URL `*.e2b.app` figée dans l'APK `v1.3.6`).
+> Pour un hébergement durable, utiliser la section 1 (Railway + PostgreSQL) — le
+> dépôt est déjà configuré — puis mettre `VITE_API_URL` à jour et reconstruire l'APK.
+
+Reconnexion du mobile : dans l'APK, **Réglages → Serveur** → coller l'URL ci-dessus
+(Tester puis Enregistrer), ou définir la variable de dépôt `VITE_API_URL` avec cette
+URL avant de builder une release.
 
 ---
 

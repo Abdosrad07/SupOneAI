@@ -15,8 +15,15 @@ gunicorn==23.0.0
 whitenoise==6.6.0
 dj-database-url==2.1.0
 python-dotenv==1.0.1
+# Base de fuseaux IANA : sans elle, Django échoue sur TIME_ZONE="Africa/Douala"
+# (image sans tzdata système, ex. Windows ou conteneur slim).
+tzdata
 scikit-learn==1.5.2
 scipy
 numpy
 spacy==3.8.11
+# spacy importe sa CLI au chargement : sans ces deux paquets, `import spacy`
+# échoue sur une installation propre de ce profil.
+click
+typer
 fr_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl

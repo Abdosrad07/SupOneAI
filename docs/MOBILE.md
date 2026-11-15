@@ -16,7 +16,7 @@ Guide de référence pour l’**APK Android** (Capacitor 7), l’interface type 
 | Nom affiché | SUP'ONE AI |
 | Build web embarqué | `frontend/app/dist/` (généré par `npm run build`) |
 
-L’APK embarque l’interface React (fil centré, bulles utilisateur bleues, thème **clair / sombre**). Les requêtes API partent vers l’URL définie dans `VITE_API_URL` **au moment du build** — pas modifiable après installation sans reconstruire l’APK.
+L’APK embarque l’interface React (fil centré, bulles utilisateur bleues, thème **clair / sombre**). Les requêtes API partent vers l’URL définie dans `VITE_API_URL` **au moment du build**, mais cette URL reste modifiable après installation : **Réglages → Serveur** (ou le bouton « Configurer » de la bannière hors ligne) enregistre une URL prioritaire dans `localStorage` (`supone-api-url`). Une URL compilée morte ne bloque donc plus l’app.
 
 ---
 
@@ -86,11 +86,19 @@ notepad .env
 
 | Scénario | `VITE_API_URL` |
 |----------|----------------|
-| **Backend déployé (défaut)** | `https://8000-izlz3lbo7ozzarq81pob2.e2b.app` |
+| **Backend déployé (Railway, VPS…)** | `https://mon-backend.up.railway.app` |
 | Émulateur + backend local PC | `http://10.0.2.2:8001` |
 | Téléphone + PC même Wi-Fi | `http://192.168.x.x:8001` (IP LAN du PC) |
 
-> Sans `VITE_API_URL`, l'APK utilise `DEFAULT_API_URL` (backend déployé) défini dans `src/api/client.js`.
+> Les workflows GitHub utilisent par défaut l'instance hébergée
+> (`docs/DEPLOIEMENT.md` §1.0) et n'embarquent cette URL que si la variable de dépôt
+> `VITE_API_URL` n'est pas définie. Sans backend compilé du tout, l'APK démarre et
+> demande l'adresse dans **Réglages → Serveur** (conservée sur l'appareil).
+> Ne jamais figer une URL de sandbox jetable (`*.e2b.app`, ngrok) : elle expire.
+> Le workflow de release vérifie que l'URL embarquée est bien en HTTPS.
+
+Le backend doit autoriser l'origine `https://localhost` (WebView Android) :
+`config/settings.py` l'ajoute via `MOBILE_APP_ORIGINS` aux `CORS_ALLOWED_ORIGINS`.
 
 **Important :** `localhost` et `127.0.0.1` ne fonctionnent **pas** depuis un téléphone physique. Le trafic HTTP en clair est autorisé (`usesCleartextTraffic`, `network_security_config.xml`).
 
@@ -216,7 +224,7 @@ frontend/app/
 | Build Java échoue | JDK 8/17 ou absent | Installer JDK **21**, `JAVA_HOME` |
 | Gradle SDK manquant | Platform 35 non installé | Android Studio → SDK Manager |
 | CORS en production | Origine non autorisée | Ajouter domaine dans `CORS_ALLOWED_ORIGINS` |
-| Chat OK sur web, KO sur APK | URL figée au build | Rebuild avec la bonne `VITE_API_URL` |
+| Chat OK sur web, KO sur APK | URL figée au build | **Réglages → Serveur** puis rebuild avec la bonne `VITE_API_URL` |
 
 ### Logs Android
 
@@ -227,6 +235,26 @@ adb logcat | Select-String -Pattern "Capacitor|chromium"
 ---
 
 ## 10. APK release (Play Store)
+
+### Release automatique (GitHub Actions)
+
+`.github/workflows/build-release.yml` construit et publie l'APK à chaque tag `v*`.
+Le backend embarqué est `BACKEND_URL`, défini dans le workflow :
+
+- par défaut l'instance hébergée (voir [DEPLOIEMENT.md §1.0](DEPLOIEMENT.md)) ;
+- surchargé par la variable de dépôt `VITE_API_URL` si elle existe.
+
+Une URL non HTTPS fait échouer le job avant le build (l'URL est figée dans l'APK).
+Si `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` ne sont pas définis dans les secrets du
+dépôt, le workflow génère une clé **éphémère** : l'APK s'installe mais ne peut pas
+remplacer une installation précédente signée autrement.
+
+```bash
+# après avoir aligné package.json et android/app/build.gradle sur la version
+git tag v1.3.7 && git push origin v1.3.7
+```
+
+### Release manuelle
 
 1. Créer un keystore : `keytool -genkey -v -keystore supone-release.keystore ...`
 2. Configurer la signature dans `android/app/build.gradle`

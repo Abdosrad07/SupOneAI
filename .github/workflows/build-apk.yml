@@ -10,6 +10,9 @@ jobs:
   build-android:
     name: Build Debug APK
     runs-on: ubuntu-latest
+    env:
+      # Même backend que la release ; surchargeable via la variable VITE_API_URL.
+      VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-e788ba14-5faa-42dc-83a0-16dbf7624ab3.daytonaproxy01.net' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,10 +37,6 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend/app
-        env:
-          # Par défaut : backend déployé (preview Freebuff).
-          # Surcharge possible via la variable de dépôt VITE_API_URL.
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app' }}
         run: npm run build
 
       - name: Sync Capacitor

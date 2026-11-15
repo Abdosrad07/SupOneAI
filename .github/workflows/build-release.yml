@@ -16,6 +16,13 @@ jobs:
   build-release:
     name: Build Signed Release APK
     runs-on: ubuntu-latest
+    env:
+      # Backend embarqué dans l'APK. La variable de dépôt VITE_API_URL
+      # (Settings → Variables → Actions) est prioritaire si elle est définie.
+      # Défaut : instance hébergée (preview Freebuff) — voir docs/DEPLOIEMENT.md §1.0.
+      # L'app permet de corriger l'adresse a posteriori (Réglages → Serveur) si
+      # cette URL venait à disparaître.
+      VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-e788ba14-5faa-42dc-83a0-16dbf7624ab3.daytonaproxy01.net' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,12 +41,16 @@ jobs:
         working-directory: frontend/app
         run: npm ci
 
+      - name: Vérifier l'URL du backend
+        run: |
+          case "$VITE_API_URL" in
+            https://*) ;;
+            *) echo "::error::VITE_API_URL doit être une URL HTTPS (reçu: '$VITE_API_URL'). Définir la variable de dépôt VITE_API_URL."; exit 1 ;;
+          esac
+          echo "Backend embarqué dans l'APK : $VITE_API_URL"
+
       - name: Build frontend
         working-directory: frontend/app
-        env:
-          # Par défaut : backend déployé (preview Freebuff).
-          # Surcharge possible via la variable de dépôt VITE_API_URL.
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app' }}
         run: npm run build
 
       - name: Sync Capacitor
