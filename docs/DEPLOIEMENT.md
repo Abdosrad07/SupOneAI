@@ -53,6 +53,12 @@ sh scripts/serve_backend_preview.sh      # Gunicorn sur 0.0.0.0:$PORT
 > Pour un hébergement durable, utiliser la section 1 (Railway + PostgreSQL) — le
 > dépôt est déjà configuré — puis mettre `VITE_API_URL` à jour et reconstruire l'APK.
 
+> **Si l'API ne répond plus** (502 `proxy upstream error`, processus arrêté) :
+> `freebuff-preview restart` relance l'instance avec les commandes ci-dessus et
+> **l'URL reste identique**. Elle ne change que si l'espace de travail est recréé ;
+> dans ce cas, l'APK se repoimte sans réinstallation via **Réglages → Serveur**
+> (l'adresse est conservée sur l'appareil).
+
 Reconnexion du mobile : dans l'APK, **Réglages → Serveur** → coller l'URL ci-dessus
 (Tester puis Enregistrer), ou définir la variable de dépôt `VITE_API_URL` avec cette
 URL avant de builder une release.
