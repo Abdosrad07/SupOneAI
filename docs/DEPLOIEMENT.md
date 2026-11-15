@@ -57,6 +57,39 @@ Reconnexion du mobile : dans l'APK, **Réglages → Serveur** → coller l'URL c
 (Tester puis Enregistrer), ou définir la variable de dépôt `VITE_API_URL` avec cette
 URL avant de builder une release.
 
+### 1.0.bis Passer en hébergement permanent (conteneur)
+
+Pour une URL qui survit à l'espace de travail, déployer la même instance en
+conteneur chez un hébergeur à processus long (Fly.io, Render, Koyeb, VPS…).
+L'image `docker/Dockerfile.backend` accepte un profil allégé :
+
+```bash
+docker build -f docker/Dockerfile.backend \
+  --build-arg PROFILE=web \
+  -t supone-api .
+
+docker run -p 8000:8000 \
+  -e DEBUG=False \
+  -e SECRET_KEY="$(openssl rand -hex 32)" \
+  -e ALLOWED_HOSTS='.mon-domaine.example' \
+  -e SEED_FAQ=1 \
+  -v supone-data:/app/backend \
+  supone-api
+```
+
+| Variable | Rôle |
+|----------|------|
+| `PROFILE=web` (build) | Phase 1 seule (~600 Mo) au lieu de Phase 1 + Gen3 (~3 Go) |
+| `SECRET_KEY` | **Obligatoire** dès que `DEBUG=False` |
+| `ALLOWED_HOSTS` | Domaine public (préfixe `.` pour les sous-domaines) |
+| `SEED_FAQ=1` | Importe les FAQ et calcule les vecteurs TF-IDF si la base est vide |
+| `WEB_CONCURRENCY` | 1 suffit sur un plan 512 Mo (chaque worker charge sklearn + spaCy) |
+| Volume sur `/app/backend` | Conserve `db.sqlite3` entre les redéploiements |
+
+Sans volume, la base est recréée à chaque déploiement (`SEED_FAQ=1` la réamorce en
+~40 s) mais les comptes et feedbacks sont perdus : préférer un volume, ou passer à
+PostgreSQL (profil `full`, qui inclut `psycopg2`).
+
 ---
 
 ## 1. Backend — Railway

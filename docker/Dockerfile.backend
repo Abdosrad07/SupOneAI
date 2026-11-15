@@ -15,8 +15,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+# PROFILE=full  → tout le pipeline (Phase 1 + Gen3 : torch, FAISS, ~3 Go)
+# PROFILE=web   → Phase 1 seule (~600 Mo) : recommandé pour les petits plans
+#                 (RAM limitée) et l'hébergement de l'APK. Les routes Gen3 ne
+#                 sont alors pas montées, par conception (voir config/urls.py).
+ARG PROFILE=full
+COPY requirements.txt requirements.web.txt ./
+RUN pip install --upgrade pip \
+    && if [ "$PROFILE" = "web" ]; then pip install -r requirements.web.txt; else pip install -r requirements.txt; fi
 
 COPY backend ./backend
 COPY data ./data
