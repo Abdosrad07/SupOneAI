@@ -3,10 +3,13 @@ const THRESH_LOW = 0.52
 const THRESH_MED = 0.68
 
 /**
- * Backend par défaut de l'APK (déploiement Freebuff).
- * Surchargé au build via VITE_API_URL (.env) si besoin.
+ * Backend compilé dans l'app au build (`VITE_API_URL`).
+ *
+ * Une URL figée au build ne peut plus être changée sur un APK déjà installé :
+ * c'est pourquoi l'app accepte aussi une URL configurée à l'exécution
+ * (Réglages → Serveur), qui est prioritaire sur cette valeur.
  */
-export const DEFAULT_API_URL = 'https://8000-izlz3lbo7ozzarq81pob2.e2b.app'
+export const DEFAULT_API_URL = normalizeBase(import.meta.env.VITE_API_URL)
 
 const STATUS_LABELS = {
   thinking:   'Réflexion…',
@@ -24,7 +27,7 @@ const DEFAULT_TIMEOUT_MS = 12_000
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function normalizeBase(url) {
-  return url ? String(url).replace(/\/$/, '') : ''
+  return url ? String(url).trim().replace(/\/+$/, '') : ''
 }
 
 /** Récupère le token d'authentification */
@@ -61,20 +64,76 @@ function safeWrite(key, value) {
 
 // ─── Base URL ────────────────────────────────────────────────────────────────
 
-export function getApiBase() {
-  const host       = window.location.hostname
-  const isNative   = window.Capacitor?.isNativePlatform?.() === true
-  const configured = normalizeBase(import.meta.env.VITE_API_URL)
+/** Clé localStorage de l'URL de backend configurée depuis l'app */
+const API_URL_KEY = 'supone-api-url'
 
-  if (isNative) return configured || DEFAULT_API_URL
+/** URL enregistrée par l'utilisateur (Réglages → Serveur), '' si aucune */
+export function getStoredApiUrl() {
+  try {
+    return normalizeBase(localStorage.getItem(API_URL_KEY))
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Enregistre l'URL du backend (chaîne vide = revenir à l'URL compilée).
+ * @returns {string} URL active après enregistrement
+ */
+export function setStoredApiUrl(url) {
+  const next = normalizeBase(url)
+  try {
+    if (next) localStorage.setItem(API_URL_KEY, next)
+    else localStorage.removeItem(API_URL_KEY)
+  } catch {
+    // quota / navigation privée : la valeur ne survivra pas au redémarrage
+  }
+  return next || DEFAULT_API_URL
+}
+
+/** URL compilée (ou même origine en web), sans la configuration utilisateur */
+function computeApiBase() {
+  const host     = window.location.hostname
+  const isNative = window.Capacitor?.isNativePlatform?.() === true
+
+  if (isNative) return DEFAULT_API_URL
 
   if (import.meta.env.DEV && (host === 'localhost' || host === '127.0.0.1')) return ''
 
-  if (configured) return configured
+  if (DEFAULT_API_URL) return DEFAULT_API_URL
 
   if (host.includes('192.168') || host.startsWith('10.')) return `http://${host}:8001`
 
   return ''
+}
+
+/** Backend utilisé pour tous les appels API */
+export function getApiBase() {
+  return getStoredApiUrl() || computeApiBase()
+}
+
+/**
+ * Teste un backend via `GET /api/health/` sans modifier la configuration.
+ * @returns {Promise<{ok: boolean, base: string, data?: object, error?: string}>}
+ */
+export async function probeApi(url = getApiBase(), { timeoutMs = 6000 } = {}) {
+  const base = normalizeBase(url)
+  try {
+    const res  = await fetch(`${base}/api/health/`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok)      return { ok: false, base, error: `HTTP ${res.status}` }
+    if (!data)        return { ok: false, base, error: 'Réponse illisible' }
+    if (data.status === 'error') {
+      return { ok: false, base, error: data.message || 'Backend en erreur' }
+    }
+    return { ok: true, base, data }
+  } catch (e) {
+    const timeout = e?.name === 'TimeoutError' || e?.name === 'AbortError'
+    return { ok: false, base, error: timeout ? 'Délai dépassé' : 'Serveur injoignable' }
+  }
 }
 
 // ─── Authentification (backend DRF Token) ────────────────────────────────────

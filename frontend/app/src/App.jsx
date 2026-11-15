@@ -1,13 +1,15 @@
 import { Capacitor } from '@capacitor/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { version as APP_VERSION } from '../package.json'
 import { useChat, chatActionsRef } from './hooks/useChat'
 import { useTheme } from './hooks/useTheme'
 import { usePwaInstall } from './hooks/usePwaInstall'
 import { useNativeKeyboard } from './hooks/useNativeKeyboard'
-import { apiLogin, apiRegister, apiLogout, validateStoredAuth } from './api/client'
+import { apiLogin, apiRegister, apiLogout, validateStoredAuth, getApiBase } from './api/client'
 import { haptic } from './utils/haptics'
 import { GLOBAL_STYLE, KEYFRAMES } from './components/designTokens'
 import AuthPage from './components/AuthPage'
+import ServerSettings from './components/ServerSettings'
 import { Svg, stroke, IcoMenu, IcoSun, IcoMoon, IcoHistory, IcoPlus, IcoRefresh, IcoWifiOff, IcoChevDown, IcoChevRight, IcoSend, IcoCopy, IcoCheck, IcoThumbUp, IcoThumbDown, BrandLogo, StatusDot, SubtlePill } from './components/uiPrimitives'
 
 const isNative = Capacitor.isNativePlatform()
@@ -98,7 +100,7 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onP
   )
 }
 
-function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, serverStatus, faqCount }) {
+function Sidebar({ open, onClose, history, onSelect, onShowAbout, onShowServer, onNewChat, serverStatus, faqCount }) {
   const [isLoading, setIsLoading] = useState(true)
   const statusLabels = { online: 'En ligne', degraded: 'Service partiel', offline: 'Hors ligne', checking: 'Connexion...' }
 
@@ -199,6 +201,17 @@ function Sidebar({ open, onClose, history, onSelect, onShowAbout, onNewChat, ser
         </div>
 
         <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border-light)' }}>
+          <button onClick={() => { onShowServer(); onClose(); }} style={{
+            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+            padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
+            background: 'transparent', transition: 'background var(--t-fast)',
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
+          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+          >
+            <Svg size={14}>{stroke('M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01', 1.5)}</Svg>
+            Serveur
+          </button>
           <button onClick={() => { onShowAbout(); onClose(); }} style={{
             display: 'flex', alignItems: 'center', gap: 8, width: '100%',
             padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
@@ -818,7 +831,7 @@ function AboutModal({ open, onClose }) {
           Assistant virtuel intelligent pour SUP'PTIC. Développé par l'équipe SUP'ONE.
         </p>
         <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
-          {renderMd("**Version :** 2.0")}
+          {renderMd(`**Version :** ${APP_VERSION}`)}
         </p>
         <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           Plus d'infos : <a href="https://e-supptic.cm/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>e-supptic.cm</a>
@@ -952,6 +965,8 @@ export default function App() {
   const [authError, setAuthError] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
+  // APK compilé sans VITE_API_URL : on ouvre directement la configuration du backend
+  const [showServer, setShowServer] = useState(() => isNative && !getApiBase())
   const [showProfile, setShowProfile] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
 
@@ -1042,13 +1057,20 @@ export default function App() {
           history={isAuthenticating ? null : (chat.history || [])}
           onSelect={chat.loadThread}
           onShowAbout={() => setShowAbout(true)}
+          onShowServer={() => setShowServer(true)}
           onNewChat={chat.resetChat}
           serverStatus={chat.serverStatus}
           faqCount={chat.healthInfo?.faq_count}
         />
 
         {pwa.showBanner && <InstallBanner onInstall={handleInstall} onDismiss={pwa.dismiss} />}
-        {chat.serverStatus === 'offline' && <OfflineBanner onRetry={handleRefresh} retrying={refreshing} />}
+        {chat.serverStatus === 'offline' && (
+          <OfflineBanner
+            onRetry={handleRefresh}
+            retrying={refreshing}
+            onConfigure={() => setShowServer(true)}
+          />
+        )}
         {chat.serverStatus === 'degraded' && <DegradedBanner />}
 
         <Header
@@ -1117,6 +1139,7 @@ export default function App() {
 
         <Toast message={chat.toast} />
         <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
+        <ServerSettings open={showServer} onClose={() => setShowServer(false)} />
         <ProfileModal open={showProfile} onClose={() => setShowProfile(false)} user={user} onLogout={handleLogout} onSave={(u) => { setUser(u); chat.showToastMsg('Profil mis à jour'); }} />
       </div>
     </>

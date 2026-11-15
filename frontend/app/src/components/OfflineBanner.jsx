@@ -1,6 +1,6 @@
 import { IconRefresh, IconWifiOff } from './Icons'
 
-export function OfflineBanner({ onRetry, retrying }) {
+export function OfflineBanner({ onRetry, retrying, onConfigure }) {
   return (
     <div className="offline-banner" role="alert">
       <IconWifiOff />
@@ -8,6 +8,16 @@ export function OfflineBanner({ onRetry, retrying }) {
         <strong>Serveur inaccessible</strong>
         <span>Vérifiez votre connexion internet</span>
       </div>
+      {onConfigure && (
+        <button
+          type="button"
+          className="offline-banner__retry"
+          onClick={onConfigure}
+          aria-label="Configurer l'adresse du serveur"
+        >
+          Configurer
+        </button>
+      )}
       <button
         type="button"
         className="offline-banner__retry"

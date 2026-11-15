@@ -46,9 +46,11 @@ copy .env.example .env
 
 | Variable | Usage |
 |----------|--------|
-| `VITE_API_URL` | URL backend **sans slash final** ; figée au `npm run build` (obligatoire pour l’APK) |
+| `VITE_API_URL` | URL backend **sans slash final** ; figée au `npm run build` (obligatoire pour une release APK) |
 
-En dev web, `VITE_API_URL` peut rester vide (proxy Vite).
+En dev web, `VITE_API_URL` peut rester vide (proxy Vite). Dans l’APK, l’URL reste
+modifiable après installation via **Réglages → Serveur** (stockée dans
+`localStorage`, prioritaire sur la valeur compilée).
 
 ---
 
