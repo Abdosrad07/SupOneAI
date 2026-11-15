@@ -37,6 +37,23 @@ ALLOWED_HOSTS = env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1,0.0.0.0,192.168.1
     '.up.railway.app',
     '.netlify.app',
     '.vercel.app',
+    # Backends de prévisualisation (Freebuff / E2B)
+    '.e2b.app',
+]
+
+# Origines envoyées par l'application mobile (Capacitor) : le WebView Android
+# sert l'app depuis https://localhost, celui d'iOS depuis capacitor://localhost.
+# Sans elles, l'APK reçoit « Serveur inaccessible » alors que l'API répond.
+MOBILE_APP_ORIGINS = [
+    'https://localhost',
+    'capacitor://localhost',
+    'http://localhost',
+]
+
+MOBILE_APP_ORIGIN_REGEXES = [
+    r'^https?://localhost(:\d+)?$',
+    r'^capacitor://localhost$',
+    r'^https://.*\.e2b\.app$',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
@@ -44,6 +61,9 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.netlify.app',
     'https://*.vercel.app',
     'https://*.ngrok-free.app',
+    'https://*.e2b.app',
+    'https://localhost',
+    'capacitor://localhost',
 ]
 if DEBUG:
     CSRF_TRUSTED_ORIGINS += [
@@ -107,6 +127,14 @@ TEMPLATES = [
         },
     },
 ]
+
+# Certains proxys d'hébergement (preview Freebuff) injectent déjà
+# Access-Control-Allow-Origin. Si Django en ajoute un second, le navigateur /
+# WebView reçoit « contains multiple values » et refuse la réponse : EDGE_CORS=1
+# délègue donc entièrement le CORS au proxy. Inutile sur un hôte direct
+# (Railway, VPS) où Django doit répondre lui-même.
+if os.environ.get('EDGE_CORS') == '1':
+    MIDDLEWARE.remove('corsheaders.middleware.CorsMiddleware')
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -184,11 +212,14 @@ if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
 else:
     CORS_ALLOW_ALL_ORIGINS = False
-    CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS')
+    # Les origines de l'app mobile sont toujours autorisées : elles ne sont
+    # pas configurables côté serveur (ni Railway ni Netlify ne les connaissent).
+    CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS') + MOBILE_APP_ORIGINS
     CORS_ALLOWED_ORIGIN_REGEXES = [
         r'^https://.*\.up\.railway\.app$',
         r'^https://.*\.netlify\.app$',
         r'^https://.*\.vercel\.app$',
+        *MOBILE_APP_ORIGIN_REGEXES,
     ]
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH']
