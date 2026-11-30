@@ -25,9 +25,11 @@ echo "[$(date)] Début de la sauvegarde..."
 echo "[$(date)] Sauvegarde de la base de données..."
 cd "$PROJECT_DIR"
 
-if docker compose -f deploy/oracle/docker-compose.yml ps db | grep -q "Up"; then
+COMPOSE="docker compose --env-file .env -f deploy/oracle/docker-compose.yml"
+
+if $COMPOSE ps db | grep -q "Up"; then
     # PostgreSQL via Docker
-    docker compose -f deploy/oracle/docker-compose.yml exec -T db \
+    $COMPOSE exec -T db \
         pg_dump -U supone supone > "$BACKUP_DIR/${BACKUP_NAME}_db.sql" 2>/dev/null
     echo "[$(date)] Base PostgreSQL sauvegardée"
 else

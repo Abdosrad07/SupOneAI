@@ -45,6 +45,9 @@ echo -e "${BLUE}[2/8] Vérification du fichier .env...${NC}"
 PROJET_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$PROJET_ROOT"
 
+# --env-file explicite : docker compose cherche sinon .env à côté du fichier compose
+COMPOSE="docker compose --env-file .env -f deploy/oracle/docker-compose.yml"
+
 if [ ! -f .env ]; then
     echo -e "${YELLOW}Fichier .env non trouvé. Copie depuis deploy/oracle/.env.example${NC}"
     cp deploy/oracle/.env.example .env
@@ -65,12 +68,12 @@ echo -e "${GREEN}.env OK${NC}"
 
 # --- Arrêter les anciens conteneurs ----------------------------------------
 echo -e "${BLUE}[3/8] Arrêt des anciens conteneurs...${NC}"
-docker compose -f deploy/oracle/docker-compose.yml down 2>/dev/null || true
+$COMPOSE down 2>/dev/null || true
 echo -e "${GREEN}Anciens conteneurs arrêtés${NC}"
 
 # --- Build et démarrage -----------------------------------------------------
 echo -e "${BLUE}[4/8] Build et démarrage des conteneurs...${NC}"
-docker compose -f deploy/oracle/docker-compose.yml up -d --build
+$COMPOSE up -d --build
 
 # --- Attendre que le backend soit prêt --------------------------------------
 echo -e "${BLUE}[5/8] Attente du démarrage du backend (jusqu'à 3 min)...${NC}"
@@ -78,7 +81,7 @@ echo -e "${BLUE}[5/8] Attente du démarrage du backend (jusqu'à 3 min)...${NC}"
 MAX_WAIT=180
 WAITED=0
 while [ $WAITED -lt $MAX_WAIT ]; do
-    if docker compose -f deploy/oracle/docker-compose.yml exec -T api curl -fsS http://127.0.0.1:8001/api/health/ > /dev/null 2>&1; then
+    if $COMPOSE exec -T api curl -fsS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/health/ > /dev/null 2>&1; then
         echo -e "${GREEN}Backend prêt !${NC}"
         break
     fi
@@ -88,15 +91,15 @@ while [ $WAITED -lt $MAX_WAIT ]; do
 done
 
 if [ $WAITED -ge $MAX_WAIT ]; then
-    echo -e "${RED}⚠️  Backend pas encore prêt. Vérifie les logs :${NC}"
-    echo -e "  docker compose -f deploy/oracle/docker-compose.yml logs api"
+        echo -e "  ${RED}⚠️  Backend pas encore prêt. Vérifie les logs :${NC}"
+    echo -e "  $COMPOSE logs api"
     exit 1
 fi
 
 # --- Vérifier le health check -----------------------------------------------
 echo -e "${BLUE}[6/8] Vérification du health check...${NC}"
 
-HEALTH=$(curl -s http://localhost/api/health/ 2>/dev/null || echo "erreur")
+HEALTH=$($COMPOSE exec -T api curl -sS -H 'X-Forwarded-Proto: https' http://127.0.0.1:8001/api/health/ 2>/dev/null || echo "erreur")
 if echo "$HEALTH" | grep -q "ok\|online\|status"; then
     echo -e "${GREEN}Health check OK${NC}"
 else
@@ -106,7 +109,7 @@ fi
 
 # --- Afficher le statut -----------------------------------------------------
 echo -e "${BLUE}[7/8] Statut des conteneurs...${NC}"
-docker compose -f deploy/oracle/docker-compose.yml ps
+$COMPOSE ps
 
 # --- Informations finales ---------------------------------------------------
 echo -e "${BLUE}[8/8] Déploiement terminé !${NC}"
@@ -117,13 +120,13 @@ echo -e "============================================="
 echo -e "  ${GREEN}✅ DÉPLOIEMENT RÉUSSI${NC}"
 echo -e "============================================="
 echo ""
-echo -e "  API URL : http://${IP}/api/health/"
-echo -e "  Logs    : docker compose -f deploy/oracle/docker-compose.yml logs -f"
-echo -e "  Restart : docker compose -f deploy/oracle/docker-compose.yml restart"
-echo -e "  Stop    : docker compose -f deploy/oracle/docker-compose.yml down"
+echo -e "  API URL : http://${IP}/api/health/ (redirige vers HTTPS après Certbot)"
+echo -e "  Logs    : $COMPOSE logs -f"
+echo -e "  Restart : $COMPOSE restart"
+echo -e "  Stop    : $COMPOSE down"
 echo ""
 echo -e "  ${YELLOW}Prochaine étape :${NC}"
-echo -e "  1. Configurer un domaine (voir docs/ORACLE_DEPLOYMENT.md)"
-echo -e "  2. Activer HTTPS avec Certbot"
+echo -e "  1. Pointer DOMAIN vers ${IP} (voir docs/ORACLE_DEPLOYMENT.md §8)"
+echo -e "  2. Obtenir le certificat : DOMAIN=... EMAIL=... bash deploy/oracle/init-letsencrypt.sh"
 echo -e "  3. Mettre à jour l'APK avec la nouvelle URL"
 echo ""

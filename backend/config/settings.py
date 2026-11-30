@@ -56,7 +56,7 @@ MOBILE_APP_ORIGIN_REGEXES = [
     r'^https://.*\.e2b\.app$',
 ]
 
-CSRF_TRUSTED_ORIGINS = [
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS') + [
     'https://*.up.railway.app',
     'https://*.netlify.app',
     'https://*.vercel.app',
