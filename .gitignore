@@ -19,6 +19,7 @@ local_settings.py
 
 # Fichiers de log et temporaires
 *.log
+logs/
 .tmp/
 
 # OS / IDE

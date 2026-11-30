@@ -70,6 +70,13 @@ def main() -> None:
     workers = os.environ.get("WEB_CONCURRENCY", "2")
     timeout = os.environ.get("GUNICORN_TIMEOUT", "120")
 
+    # Gunicorn doit tourner depuis backend/ : `config.wsgi` et les apps
+    # (faq, chatbot, users) ne sont importables que depuis ce dossier. Sans ce
+    # chdir, `python backend/scripts/start_production.py` lancé depuis la racine
+    # échoue avec « No module named 'users' ».
+    os.chdir(BACKEND)
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
     # Passage par sys.executable -m gunicorn : le binaire gunicorn du venv
     # n'est pas forcément dans le PATH selon l'environnement d'exécution.
     os.execvp(
@@ -78,6 +85,8 @@ def main() -> None:
             sys.executable,
             "-m",
             "gunicorn",
+            "--chdir",
+            str(BACKEND),
             "config.wsgi:application",
             "--bind",
             f"0.0.0.0:{port}",
