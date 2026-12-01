@@ -1,5 +1,32 @@
 apply plugin: 'com.android.application'
 
+// ---------------------------------------------------------------------------
+// Signature release : la clé vit hors du dépôt (~/.android-keys).
+// Résolution : SUPONE_RELEASE_* (env) > -PSUPONE_RELEASE_* > keystore.properties
+// (chemin imposé par SUPONE_KEYSTORE_PROPERTIES, sinon ~/.android-keys/).
+// ---------------------------------------------------------------------------
+def keystoreProps = new Properties()
+def keystorePropsFile = file(
+    System.getenv("SUPONE_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty('user.home')}/.android-keys/keystore.properties"
+)
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def releaseSigning = [
+    storeFile    : System.getenv("SUPONE_RELEASE_STORE_FILE")
+        ?: (project.findProperty("SUPONE_RELEASE_STORE_FILE") ?: keystoreProps.getProperty("storeFile")),
+    storePassword: System.getenv("SUPONE_RELEASE_STORE_PASSWORD")
+        ?: (project.findProperty("SUPONE_RELEASE_STORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")),
+    keyAlias     : System.getenv("SUPONE_RELEASE_KEY_ALIAS")
+        ?: (project.findProperty("SUPONE_RELEASE_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")),
+    keyPassword  : System.getenv("SUPONE_RELEASE_KEY_PASSWORD")
+        ?: (project.findProperty("SUPONE_RELEASE_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")),
+]
+def releaseSigningReady = releaseSigning.values().every { it }
+def releaseKeystoreFile = releaseSigningReady ? file(releaseSigning.storeFile) : null
+
 android {
     namespace "com.supptic.suponeai"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +34,8 @@ android {
         applicationId "com.supptic.suponeai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.3.8"
+        versionCode 7
+        versionName "1.4.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,22 +45,16 @@ android {
     }
     signingConfigs {
         release {
-            // Keystore commité dans le dépôt (keystore de l'équipe).
-            // Surcharge possible : variables SUPONE_RELEASE_* ou injections
-            // Gradle -Pandroid.injected.signing.* (CI, Android Studio).
-            def storeFileProp = System.getenv("SUPONE_RELEASE_STORE_FILE")
-                ?: (project.findProperty("SUPONE_RELEASE_STORE_FILE") ?: "my-release-key.jks")
-            def storeFileDir = file(storeFileProp)
-            if (!storeFileDir.exists()) {
-                storeFileDir = file("../" + storeFileProp)
+            // Clé de signature définitive, conservée HORS du dépôt :
+            // ~/.android-keys/keystore.properties (surchargeable par
+            // SUPONE_KEYSTORE_PROPERTIES, SUPONE_RELEASE_* ou -PSUPONE_RELEASE_*).
+            // Aucun mot de passe n'est écrit dans ce fichier.
+            if (releaseSigningReady) {
+                storeFile releaseKeystoreFile
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
             }
-            storeFile storeFileDir
-            storePassword System.getenv("SUPONE_RELEASE_STORE_PASSWORD")
-                ?: (project.findProperty("SUPONE_RELEASE_STORE_PASSWORD") ?: "supone2026")
-            keyAlias System.getenv("SUPONE_RELEASE_KEY_ALIAS")
-                ?: (project.findProperty("SUPONE_RELEASE_KEY_ALIAS") ?: "supone")
-            keyPassword System.getenv("SUPONE_RELEASE_KEY_PASSWORD")
-                ?: (project.findProperty("SUPONE_RELEASE_KEY_PASSWORD") ?: "supone2026")
         }
     }
     buildTypes {
@@ -49,6 +70,21 @@ android {
     }
     lint {
         abortOnError false
+    }
+}
+
+// Échec explicite au lieu d'un APK non signé si la clé release manque.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(":app:packageRelease")) {
+        if (!releaseSigningReady) {
+            throw new GradleException(
+                "Signature release introuvable. Créez ~/.android-keys/keystore.properties " +
+                "(storeFile, storePassword, keyAlias, keyPassword) ou définissez SUPONE_RELEASE_*."
+            )
+        }
+        if (!releaseKeystoreFile.exists()) {
+            throw new GradleException("Keystore release introuvable : ${releaseSigning.storeFile}")
+        }
     }
 }
 

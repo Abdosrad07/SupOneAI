@@ -25,6 +25,13 @@ logs/
 # Binaire cloudflared téléchargé par scripts/run_public_tunnel.sh
 bin/
 
+# Clé de signature release : vit hors du dépôt (~/.android-keys)
+keystore.properties
+*.jks
+
+# Livrables locaux (APK signé, captures, sauvegarde de clé)
+artifacts/
+
 # OS / IDE
 .DS_Store
 Thumbs.db
