@@ -138,6 +138,14 @@ export async function probeApi(url = getApiBase(), { timeoutMs = 6000 } = {}) {
 
 // ─── Authentification (backend DRF Token) ────────────────────────────────────
 
+/** Premier message d'erreur renvoyé par DRF (champ ou détail). */
+function apiErrorMessage(data, fallback) {
+  const field = Object.keys(data || {})[0]
+  const first = field ? (Array.isArray(data[field]) ? data[field][0] : data[field]) : null
+  const msg = first || data?.detail || fallback
+  return typeof msg === 'string' ? msg : fallback
+}
+
 const AUTH_KEY = 'supone-token'
 const USER_KEY = 'supone-user'
 
@@ -208,6 +216,24 @@ export async function apiLogin({ username, password }) {
   return data.user
 }
 
+export async function apiUpdateProfile({ username, email }) {
+  const token = getAuthToken()
+  if (!token) throw new Error('Connectez-vous pour modifier votre profil.')
+
+  const res = await fetch(`${getApiBase()}/api/auth/me/`, {
+    method: 'PATCH',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, email }),
+    signal: AbortSignal.timeout(12000),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new Error(apiErrorMessage(data, `Mise à jour impossible (${res.status})`))
+  }
+  setStoredAuth({ token, user: data })
+  return data
+}
+
 export async function apiRegister({ username, email, password }) {
   const base = getApiBase()
   const res = await fetch(`${base}/api/auth/register/`, {
@@ -218,11 +244,7 @@ export async function apiRegister({ username, email, password }) {
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
-    // Premier message d'erreur de champ renvoyé par le backend
-    const field = Object.keys(data || {})[0]
-    const first = field ? (Array.isArray(data[field]) ? data[field][0] : data[field]) : null
-    const msg = first || data.detail || `Inscription impossible (${res.status})`
-    throw new Error(typeof msg === 'string' ? msg : 'Inscription impossible')
+    throw new Error(apiErrorMessage(data, `Inscription impossible (${res.status})`))
   }
   setStoredAuth(data)
   return data.user
@@ -414,8 +436,7 @@ function readThreadCache(threadId) {
  * Lève une erreur si les deux sources échouent.
  */
 export async function fetchThreadMessages(threadId) {
-  const base  = getApiBase()
-  const token = getAuthToken()
+  const base = getApiBase()
 
   try {
     const res = await fetch(`${base}/api/history/${threadId}/`, {

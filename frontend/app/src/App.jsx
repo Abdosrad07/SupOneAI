@@ -5,92 +5,180 @@ import { useChat, chatActionsRef } from './hooks/useChat'
 import { useTheme } from './hooks/useTheme'
 import { usePwaInstall } from './hooks/usePwaInstall'
 import { useNativeKeyboard } from './hooks/useNativeKeyboard'
-import { apiLogin, apiRegister, apiLogout, validateStoredAuth, getApiBase } from './api/client'
+import { apiLogin, apiRegister, apiLogout, apiUpdateProfile, validateStoredAuth, getApiBase } from './api/client'
 import { haptic } from './utils/haptics'
 import { GLOBAL_STYLE, KEYFRAMES } from './components/designTokens'
+import { INTERFACE_STYLE } from './components/interfaceStyles'
 import AuthPage from './components/AuthPage'
 import ServerSettings from './components/ServerSettings'
-import { Svg, stroke, IcoMenu, IcoSun, IcoMoon, IcoHistory, IcoPlus, IcoRefresh, IcoWifiOff, IcoChevDown, IcoChevRight, IcoSend, IcoCopy, IcoCheck, IcoThumbUp, IcoThumbDown, BrandLogo, StatusDot, SubtlePill } from './components/uiPrimitives'
+import { BrandLogo, StatusDot, IcoChevDown, IcoChevRight, IcoRefresh, IcoWifiOff } from './components/uiPrimitives'
 
 const isNative = Capacitor.isNativePlatform()
 
-/* Le design system (tokens + keyframes) vit dans ./components/designTokens.js,
-   les primitives (icônes, logo, pilules) dans ./components/uiPrimitives.jsx et
-   l'écran de connexion dans ./components/AuthPage.jsx. */
+const ASSISTANT_NAME = "SUP'ONE"
+const SCHOOL_NAME = "SUP'PTIC"
 
-function renderMd(text) {
-  if (!text) return null
-  return text.split('\n').map((line, i) => {
-    const parts = line.split(/\*\*(.*?)\*\*/g)
-    const nodes = parts.map((p, j) => j % 2 === 1 ? <strong key={j} style={{ fontWeight: 600 }}>{p}</strong> : p)
-    return <p key={i} style={{ margin: i > 0 ? '4px 0 0' : 0, lineHeight: 1.65 }}>{nodes}</p>
-  })
-}
+/* ============================================================================
+   Icônes — trait fin, tailles adaptées à l'interface.
+   ========================================================================== */
+function Icon({ name, size = 20 }) {
+  let content
 
-function SidebarButton({ children, onClick, label, active, danger }) {
-  const [hov, setHov] = useState(false)
+  switch (name) {
+    case 'menu':
+      content = <path d="M4 6h16M4 12h16M4 18h16" />
+      break
+    case 'school':
+      content = <><path d="M3 21h18" /><path d="M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" /></>
+      break
+    case 'chat':
+      content = <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2A8.5 8.5 0 0 1 21 11.5Z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></>
+      break
+    case 'user':
+      content = <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>
+      break
+    case 'history':
+      content = <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>
+      break
+    case 'plus':
+      content = <path d="M12 5v14M5 12h14" />
+      break
+    case 'copy':
+      content = <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>
+      break
+    case 'thumbUp':
+      content = <><path d="M7 10v11H3V10Z" /><path d="M7 19h9a2 2 0 0 0 2-1.6l1-7A2 2 0 0 0 17 8h-5l1-4a2 2 0 0 0-3.6-1.6L7 10" /></>
+      break
+    case 'thumbDown':
+      content = <><path d="M7 14V3H3v11Z" /><path d="M7 5h9a2 2 0 0 1 2 1.6l1 7A2 2 0 0 1 17 16h-5l1 4a2 2 0 0 1-3.6 1.6L7 14" /></>
+      break
+    case 'sun':
+      content = <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+      break
+    case 'moon':
+      content = <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+      break
+    case 'logout':
+      content = <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" /></>
+      break
+    case 'login':
+      content = <><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5M15 12H3" /></>
+      break
+    case 'close':
+      content = <path d="m6 6 12 12M18 6 6 18" />
+      break
+    case 'send':
+      content = <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>
+      break
+    case 'shield':
+      content = <><path d="M12 3 4 6v6c0 5 3 8 8 10 5-2 8-5 8-10V6Z" /><path d="m9 12 2 2 4-4" /></>
+      break
+    case 'bell':
+      content = <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>
+      break
+    case 'check':
+      content = <path d="m5 12 4 4L19 6" />
+      break
+    case 'code':
+      content = <><path d="m8 8-4 4 4 4M16 8l4 4-4 4" /></>
+      break
+    default:
+      content = null
+  }
+
   return (
-    <button
-      type="button" onClick={onClick} aria-label={label} title={label}
-      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-      style={{
-        width: 38, height: 38, borderRadius: 'var(--r-sm)',
-        background: active ? 'var(--bg-tertiary)' : hov ? 'var(--bg-hover)' : 'transparent',
-        transition: 'background var(--t-fast), color var(--t-fast)',
-        flexShrink: 0,
-      }}
-    >{children}</button>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {content}
+    </svg>
   )
 }
 
 /* ============================================================================
-   HEADER — compact : [menu] SUP'ONE AI [thème] [profil]
-   Le statut serveur / FAQ vit dans la sidebar (navigation appropriée).
+   Utilitaires
    ========================================================================== */
-function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onProfileClick, onLogout, subtleIcons }) {
-  return (
-    <header style={{
-      display: 'flex', alignItems: 'center', gap: 4, height: 56,
-      padding: '0 10px', paddingTop: 'var(--safe-top)',
-      background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-light)',
-      flexShrink: 0, zIndex: 10,
-    }}>
-      <SidebarButton onClick={onToggleSidebar} label="Menu">
-        <IcoMenu />
-      </SidebarButton>
+function renderMd(text) {
+  if (!text) return null
+  return text.split('\n').map((line, i) => {
+    const parts = line.split(/\*\*(.*?)\*\*/g)
+    const nodes = parts.map((p, j) => (j % 2 === 1 ? <strong key={j} style={{ fontWeight: 600 }}>{p}</strong> : p))
+    return <p key={i} style={{ margin: i > 0 ? '4px 0 0' : 0, lineHeight: 1.65 }}>{nodes}</p>
+  })
+}
 
-      {/* Titre : jamais coupé, jamais surchargé */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0 }}>
-        <BrandLogo size={26} />
-        <h1 style={{
-          fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)',
-          letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-        }}>
-          SUP'ONE AI
-        </h1>
-        {subtleIcons}
+function initials(name) {
+  const clean = String(name || '').trim()
+  if (!clean) return '?'
+  const words = clean.split(/\s+/).filter(Boolean)
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  return (words[0][0] + words[1][0]).toUpperCase()
+}
+
+function formatHistoryTime(createdAt) {
+  if (!createdAt) return ''
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return ''
+  const now = new Date()
+  const sameDay = date.toDateString() === now.toDateString()
+  return sameDay
+    ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(date)
+    : new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit' }).format(date)
+}
+
+/* ============================================================================
+   Avatar
+   ========================================================================== */
+function Avatar({ label, small = false, logo = false }) {
+  if (logo) {
+    return (
+      <span className={small ? 'avatar avatar-small avatar-logo' : 'avatar avatar-logo'}>
+        <BrandLogo size={small ? 31 : 56} />
+      </span>
+    )
+  }
+  return <span className={small ? 'avatar avatar-small' : 'avatar'}>{label}</span>
+}
+
+/* ============================================================================
+   En-tête — [menu] titre / sous-titre [historique] [profil]
+   ========================================================================== */
+function AppHeader({ screen, user, onDrawer, onHistory, onProfile, onLogin }) {
+  const isProfile = screen === 'profile'
+
+  return (
+    <header className="app-header">
+      <button className="icon-button" type="button" aria-label="Ouvrir le menu" onClick={onDrawer}>
+        <Icon name="menu" size={21} />
+      </button>
+
+      <div className="header-title">
+        <strong>{isProfile ? 'Mon profil' : "SUP'ONE AI"}</strong>
+        <span>
+          {isProfile
+            ? (user ? user.email || `Étudiant · ${SCHOOL_NAME}` : 'Invité')
+            : `Assistant · ${SCHOOL_NAME}`}
+        </span>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <SidebarButton onClick={onToggleTheme} label={isDark ? 'Mode clair' : 'Mode sombre'}>
-          {isDark ? <IcoSun /> : <IcoMoon />}
-        </SidebarButton>
-
+      <div className="header-actions">
+        {!isProfile && (
+          <button className="icon-button" type="button" aria-label="Historique des questions" title="Historique" onClick={onHistory}>
+            <Icon name="history" size={19} />
+          </button>
+        )}
         {user ? (
-          <UserAvatarButton user={user} onProfileClick={onProfileClick} onLogout={onLogout} />
+          <button className="avatar-button" type="button" aria-label="Ouvrir le profil" onClick={onProfile}>
+            <Avatar label={initials(user.username)} small />
+          </button>
         ) : (
           <button
-            type="button" onClick={onAuthClick}
+            type="button"
+            onClick={onLogin}
             style={{
-              height: 36, padding: '0 14px', marginLeft: 4,
-              display: 'inline-flex', alignItems: 'center',
-              borderRadius: 'var(--r-full)', flexShrink: 0,
-              background: 'var(--accent-bg)', color: 'var(--accent)',
-              fontSize: 'var(--fs-sm)', fontWeight: 600,
-              transition: 'background var(--t-fast), color var(--t-fast)',
+              height: 34, padding: '0 13px', marginLeft: 2, flexShrink: 0,
+              borderRadius: 'var(--r-full)', border: '1px solid var(--line-strong)',
+              background: 'transparent', color: 'var(--ink)',
+              fontSize: 10.5, fontWeight: 650,
             }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--accent-border)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'var(--accent-bg)'}
           >
             Connexion
           </button>
@@ -100,153 +188,144 @@ function Header({ isDark, onToggleTheme, onToggleSidebar, user, onAuthClick, onP
   )
 }
 
-function Sidebar({ open, onClose, history, onSelect, onShowAbout, onShowServer, onNewChat, serverStatus, faqCount }) {
-  const [isLoading, setIsLoading] = useState(true)
-  const statusLabels = { online: 'En ligne', degraded: 'Service partiel', offline: 'Hors ligne', checking: 'Connexion...' }
+/* ============================================================================
+   Tiroir — historique, profil, thème, aide, déconnexion
+   ========================================================================== */
+const STATUS_LABELS = {
+  online: 'En ligne',
+  degraded: 'Service partiel',
+  offline: 'Hors ligne',
+  checking: 'Connexion…',
+}
 
-  useEffect(() => {
-    if (open) {
-      if (Array.isArray(history)) {
-        const t = setTimeout(() => setIsLoading(false), 300)
-        return () => clearTimeout(t)
-      }
-    } else {
-      setIsLoading(true)
-    }
-  }, [open, history])
-
+function AppDrawer({
+  open,
+  user,
+  history,
+  serverStatus,
+  faqCount,
+  theme,
+  onClose,
+  onNew,
+  onSelect,
+  onProfile,
+  onTheme,
+  onShowAbout,
+  onLogin,
+  onLogout,
+}) {
   if (!open) return null
 
   return (
-    <aside style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex' }}>
-      <div style={{
-        width: 'var(--sidebar-w)', background: 'var(--bg-secondary)',
-        borderRight: '1px solid var(--border-light)',
-        display: 'flex', flexDirection: 'column',
-        animation: 'slideRight .25s cubic-bezier(0.16, 1, 0.3, 1)',
-        zIndex: 102,
-      }}>
-        <div style={{ padding: '14px 14px 14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text-primary)' }}>Discussions</span>
-          <button onClick={onClose} style={{
-            width: 32, height: 32, borderRadius: 8,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            color: 'var(--text-secondary)', background: 'transparent',
-            transition: 'background var(--t-fast)',
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            <Svg size={16}>{stroke('M18 6L6 18M6 6l12 12', 1.5)}</Svg>
+    <>
+      <button className="drawer-scrim open" type="button" aria-label="Fermer le menu" onClick={onClose} />
+      <aside className="app-drawer open" aria-label="Menu et historique">
+        <div className="drawer-header">
+          <div className="drawer-brand">
+            <BrandLogo size={30} />
+            <div>
+              <strong>SUP'ONE AI</strong>
+              <span>Assistant {SCHOOL_NAME}</span>
+            </div>
+          </div>
+          <button className="icon-button" type="button" aria-label="Fermer" onClick={onClose}>
+            <Icon name="close" size={19} />
           </button>
         </div>
 
-        <div style={{ padding: '0 14px 14px' }}>
-          <button
-            onClick={() => { onNewChat(); onClose(); }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-              padding: '10px 12px', borderRadius: 8,
-              border: '1px solid var(--border)',
-              color: 'var(--text-primary)', fontSize: 'var(--fs-sm)',
-              background: 'transparent', transition: 'background var(--t-fast)',
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            <IcoPlus /> Nouvelle discussion
-          </button>
+        <button className="new-chat-button" type="button" onClick={onNew}>
+          <Icon name="plus" size={17} /> Nouvelle conversation
+        </button>
+
+        <div className="drawer-service">
+          <StatusDot status={serverStatus} />
+          <strong>{STATUS_LABELS[serverStatus] || '…'}</strong>
+          {faqCount != null && serverStatus !== 'offline' && (
+            <small>{Number(faqCount).toLocaleString('fr-FR')} FAQ</small>
+          )}
         </div>
 
-        {/* État du service : visible dans la navigation, pas dans le header */}
-        <div style={{ margin: '0 14px 12px', padding: '10px 12px', borderRadius: 'var(--r-md)', background: 'var(--bg-primary)', border: '1px solid var(--border-light)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <StatusDot status={serverStatus} />
-            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-primary)' }}>
-              {statusLabels[serverStatus] || '…'}
-            </span>
-            {faqCount != null && serverStatus !== 'offline' && (
-              <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--text-tertiary)' }}>
-                <IcoHistory size={13} /> {faqCount.toLocaleString('fr-FR')} FAQ
-              </span>
+        <div className="drawer-history">
+          <span className="drawer-label">Historique des questions</span>
+          <div className="drawer-history-list">
+            {!Array.isArray(history) || history.length === 0 ? (
+              <p className="drawer-empty">Vos questions apparaîtront ici.</p>
+            ) : (
+              history.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="drawer-history-item"
+                  onClick={() => { onSelect(item.id); onClose() }}
+                >
+                  <span>
+                    <strong>{item.title || 'Sans titre'}</strong>
+                    <small>{formatHistoryTime(item.createdAt)}</small>
+                  </span>
+                  <Icon name="chat" size={15} />
+                </button>
+              ))
             )}
           </div>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '0 8px' }}>
-          {isLoading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 6px' }}>
-              {[1,2,3,4,5].map(i => (
-                <div key={i} style={{ height: 36, borderRadius: 6, background: 'var(--bg-tertiary)', animation: 'pulse 1.5s ease infinite', animationDelay: `${i*100}ms` }} />
-              ))}
-            </div>
-          ) : history && history.length > 0 ? (
-            history.map(item => (
-              <button key={item.id} onClick={() => { onSelect(item.id); onClose(); }} style={{
-                width: '100%', margin: '2px 0', padding: '8px 10px', borderRadius: 6,
-                textAlign: 'left', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
-                background: 'transparent', transition: 'background var(--t-fast)',
-                display: 'flex', alignItems: 'center', gap: 8,
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <Svg size={14}>{stroke('M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 1.5)}</Svg>
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title || 'Sans titre'}</span>
+        <div className="drawer-bottom">
+          <button className="drawer-profile" type="button" onClick={onProfile}>
+            <Avatar label={user ? initials(user.username) : '?'} small />
+            <span>
+              <strong>{user ? user.username : 'Invité'}</strong>
+              <small>{user ? 'Voir mon profil' : 'Se connecter'}</small>
+            </span>
+            <Icon name={user ? 'user' : 'login'} size={16} />
+          </button>
+
+          <div className="drawer-theme">
+            <span className="drawer-label">Thème</span>
+            <div className="theme-options">
+              <button type="button" className={theme === 'light' ? 'selected' : ''} aria-pressed={theme === 'light'} onClick={() => onTheme('light')}>
+                <Icon name="sun" size={16} /> Clair
               </button>
-            ))
+              <button type="button" className={theme === 'dark' ? 'selected' : ''} aria-pressed={theme === 'dark'} onClick={() => onTheme('dark')}>
+                <Icon name="moon" size={16} /> Sombre
+              </button>
+            </div>
+          </div>
+
+          <div className="drawer-links">
+            <button className="drawer-link" type="button" onClick={() => { onShowAbout(); onClose() }}>
+              <Icon name="shield" size={16} /> Aide
+            </button>
+          </div>
+
+          {user ? (
+            <button className="drawer-logout" type="button" onClick={onLogout}>
+              <Icon name="logout" size={17} /> Se déconnecter
+            </button>
           ) : (
-            <p style={{ padding: '32px 12px', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: 'var(--fs-sm)' }}>Aucune conversation</p>
+            <button className="drawer-logout" type="button" onClick={() => { onClose(); onLogin() }} style={{ color: 'var(--ink)' }}>
+              <Icon name="login" size={17} /> Se connecter
+            </button>
           )}
         </div>
-
-        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--border-light)' }}>
-          <button onClick={() => { onShowServer(); onClose(); }} style={{
-            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-            padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
-            background: 'transparent', transition: 'background var(--t-fast)',
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            <Svg size={14}>{stroke('M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01', 1.5)}</Svg>
-            Serveur
-          </button>
-          <button onClick={() => { onShowAbout(); onClose(); }} style={{
-            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-            padding: '8px 10px', borderRadius: 6, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
-            background: 'transparent', transition: 'background var(--t-fast)',
-          }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >
-            <Svg size={14}>{stroke('M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 16v-4M12 8h.01', 1.5)}</Svg>
-            Aide
-          </button>
-        </div>
-      </div>
-      <div onClick={onClose} style={{ flex: 1, background: 'var(--overlay)', animation: 'fadeIn .2s ease', zIndex: 101 }} />
-    </aside>
+      </aside>
+    </>
   )
 }
 
+/* ============================================================================
+   Accueil
+   ========================================================================== */
+const CATEGORIES = [
+  { icon: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z', label: 'Inscriptions & Admissions', query: "Comment s'inscrire à SUP'PTIC ?" },
+  { icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', label: 'Programmes & Filières', query: "Quelles filières propose SUP'PTIC ?" },
+  { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', label: 'Examens & Résultats', query: 'Quand sont les prochains examens et les résultats ?' },
+  { icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', label: 'Vie Étudiante', query: "Comment se passe la vie étudiante à SUP'PTIC ?" },
+]
+
 function Welcome({ suggestions, disabled, onSelect, user }) {
-  const [greeting, setGreeting] = useState('')
-
-  useEffect(() => {
-    const hour = new Date().getHours()
-    const t = hour >= 5 && hour < 21 ? 'Bonjour' : 'Bonsoir'
-    setGreeting(user ? `${t}, ${user.username} 👋` : `${t} 👋`)
-  }, [user])
-
-  if (!greeting) return null
-
-  const categories = [
-    { icon: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z', label: 'Inscriptions & Admissions', query: "Comment s'inscrire à SUP'PTIC ?" },
-    { icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253', label: 'Programmes & Filières', query: "Quelles filières propose SUP'PTIC ?" },
-    { icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', label: 'Examens & Résultats', query: 'Quand sont les prochains examens et les résultats ?' },
-    { icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z', label: 'Vie Étudiante', query: "Comment se passe la vie étudiante à SUP'PTIC ?" },
-  ]
+  const hour = new Date().getHours()
+  const moment = hour >= 5 && hour < 21 ? 'Bonjour' : 'Bonsoir'
+  const greeting = user ? `${moment}, ${user.username} 👋` : `${moment} 👋`
 
   const faqQuestions = suggestions?.length > 0
     ? suggestions.slice(0, 4)
@@ -257,167 +336,53 @@ function Welcome({ suggestions, disabled, onSelect, user }) {
       ]
 
   return (
-    <div style={{ flex: 1, animation: 'fadeIn .4s ease' }}>
-      <div style={{ maxWidth: 560, margin: '0 auto', padding: 'clamp(28px, 7vh, 56px) 20px 24px' }}>
-        {/* Salutation */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <div style={{ marginBottom: 22 }}>
-            <BrandLogo size={56} />
-          </div>
-          <h2 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {greeting}
-          </h2>
-          <p style={{ fontSize: 'var(--fs-lg)', fontWeight: 500, color: 'var(--text-primary)', marginTop: 8 }}>
-            Comment puis-je vous aider ?
-          </p>
-          <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6, maxWidth: 420 }}>
-            Posez vos questions sur SUP'PTIC, les formations et la vie étudiante.
-          </p>
-        </div>
-
-        {/* Catégories principales */}
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 10, marginTop: 28,
-        }}>
-          {categories.map((cat, i) => (
-            <button
-              key={cat.label} type="button" disabled={disabled}
-              onClick={() => onSelect(cat.query)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10,
-                minHeight: 64, padding: '12px 14px', textAlign: 'left',
-                background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-                borderRadius: 'var(--r-md)', color: 'var(--text-primary)',
-                opacity: disabled ? 0.5 : 1, cursor: disabled ? 'not-allowed' : 'pointer',
-                transition: 'background var(--t-fast), border-color var(--t-fast)',
-                animation: `slideUp .35s ease ${i * 60}ms backwards`,
-              }}
-              onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.borderColor = 'var(--accent-border)' } }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)' }}
-            >
-              <div style={{
-                width: 36, height: 36, borderRadius: 'var(--r-sm)', flexShrink: 0,
-                background: 'var(--accent-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--accent)',
-              }}>
-                <Svg size={18}><path d={cat.icon} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></Svg>
-              </div>
-              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500, lineHeight: 1.35 }}>{cat.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Questions fréquentes */}
-        {faqQuestions.length > 0 && (
-          <div style={{ marginTop: 32 }}>
-            <h3 style={{
-              fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--text-tertiary)',
-              textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10,
-            }}>
-              Questions fréquentes
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {faqQuestions.map((text, i) => (
-                <button
-                  key={text} type="button" disabled={disabled} onClick={() => onSelect(text)}
-                  style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-                    minHeight: 46, padding: '0 14px', textAlign: 'left',
-                    background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-                    borderRadius: 'var(--r-md)', color: 'var(--text-primary)',
-                    fontSize: 'var(--fs-sm)', opacity: disabled ? 0.5 : 1,
-                    cursor: disabled ? 'not-allowed' : 'pointer',
-                    transition: 'background var(--t-fast), border-color var(--t-fast)',
-                    animation: `slideUp .35s ease ${(categories.length + i) * 60}ms backwards`,
-                  }}
-                  onMouseEnter={e => { if (!disabled) { e.currentTarget.style.background = 'var(--bg-hover)'; e.currentTarget.style.borderColor = 'var(--accent-border)'; e.currentTarget.style.color = 'var(--accent)' } }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-secondary)'; e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.color = 'var(--text-primary)' }}
-                >
-                  <span style={{ flex: 1 }}>{text}</span>
-                  <span style={{ color: 'var(--text-tertiary)', flexShrink: 0 }}><IcoChevRight /></span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+    <div className="welcome">
+      <div className="welcome-logo">
+        <BrandLogo size={56} />
       </div>
-    </div>
-  )
-}
+      <h2 className="welcome-greeting">{greeting}</h2>
+      <p className="welcome-lead">Comment puis-je vous aider ?</p>
+      <p className="welcome-text">
+        Posez vos questions sur {SCHOOL_NAME}, les formations et la vie étudiante.
+      </p>
 
-function TypingDots({ label }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)' }}>
-      <span style={{ display: 'flex', gap: 4 }}>
-        {[0, 1, 2].map(i => (
-          <span key={i} style={{
-            width: 6, height: 6, borderRadius: '50%', display: 'inline-block',
-            background: 'var(--text-tertiary)',
-            animation: `bounce 1.2s ${i * 0.15}s ease-in-out infinite`,
-          }} />
+      <div className="category-grid">
+        {CATEGORIES.map((cat, i) => (
+          <button
+            key={cat.label}
+            className="category-card"
+            type="button"
+            disabled={disabled}
+            onClick={() => onSelect(cat.query)}
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <span className="category-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={cat.icon} />
+              </svg>
+            </span>
+            <span>{cat.label}</span>
+          </button>
         ))}
-      </span>
-      <span>{label || 'Réflexion…'}</span>
-    </div>
-  )
-}
+      </div>
 
-function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) {
-  const [vote, setVote] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [comment, setComment] = useState('')
-
-  if (!userQuestion) return null
-
-  const send = async (type, extra = '') => {
-    if (submitting || vote) return
-    setSubmitting(true)
-    try {
-      await onSubmitFeedback({ faqId, feedbackType: type, question: userQuestion, score, comment: extra })
-      setVote(type)
-      onToast?.(type === 'positif' ? 'Merci !' : 'Merci, votre retour nous aide à améliorer.')
-      setShowForm(false)
-    } catch {
-      onToast?.("Impossible d'envoyer le feedback")
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-      {[
-        { type: 'positif', Icon: IcoThumbUp, label: 'Utile' },
-        { type: 'negatif', Icon: IcoThumbDown, label: 'Pas utile' },
-      ].map(({ type, Icon, label }) => (
-        <FbBtn key={type} active={vote === type} onClick={() => {
-          if (type === 'negatif' && !vote) { setShowForm(true); return }
-          send(type)
-        }} disabled={submitting || !!vote} label={label}>
-          <Icon /> {label}
-        </FbBtn>
-      ))}
-      {showForm && !vote && (
-        <div style={{
-          width: '100%', marginTop: 8, padding: '12px',
-          background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-          borderRadius: 8, animation: 'slideUp .2s ease',
-        }}>
-          <textarea
-            value={comment} onChange={e => setComment(e.target.value)}
-            placeholder="Dites-nous ce qui pourrait être amélioré…" rows={2} maxLength={500}
-            style={{
-              width: '100%', padding: '8px 10px', borderRadius: 6,
-              border: '1px solid var(--border)', background: 'var(--bg-input)',
-              color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', resize: 'none',
-              outline: 'none', fontFamily: 'inherit',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>
-            <button onClick={() => setShowForm(false)} style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', padding: '8px 12px', borderRadius: 6 }}>Annuler</button>
-            <button onClick={() => send('negatif', comment.trim())} disabled={submitting} style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--on-accent)', background: 'var(--accent)', padding: '8px 14px', borderRadius: 6 }}>Envoyer</button>
+      {faqQuestions.length > 0 && (
+        <div className="faq-block">
+          <h3 className="faq-title">Questions fréquentes</h3>
+          <div className="faq-list">
+            {faqQuestions.map((text, i) => (
+              <button
+                key={text}
+                className="faq-item"
+                type="button"
+                disabled={disabled}
+                onClick={() => onSelect(text)}
+                style={{ animationDelay: `${(CATEGORIES.length + i) * 60}ms` }}
+              >
+                <span>{text}</span>
+                <span><IcoChevRight /></span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -425,176 +390,272 @@ function FeedbackBar({ faqId, userQuestion, score, onSubmitFeedback, onToast }) 
   )
 }
 
-function FbBtn({ children, onClick, active, disabled }) {
-  const [hov, setHov] = useState(false)
+/* ============================================================================
+   Feedback d'une réponse
+   ========================================================================== */
+function MessageFeedback({ message, onSubmit, onToast }) {
+  const [vote, setVote] = useState(null)
+  const [editorOpen, setEditorOpen] = useState(false)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const canRate = message.mode === 'faq' && message.faqId
+
+  const send = async (type, comment = '') => {
+    if (busy || vote || !canRate) return
+    setBusy(true)
+    try {
+      await onSubmit({
+        faqId: message.faqId,
+        feedbackType: type,
+        question: message.userQuestion,
+        score: message.score,
+        comment,
+      })
+      setVote(type)
+      setEditorOpen(false)
+      onToast?.(type === 'positif' ? 'Merci pour votre retour.' : 'Merci, votre retour nous aide à améliorer les réponses.')
+    } catch {
+      onToast?.("Impossible d'envoyer le retour")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const copy = async () => {
+    let ok = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(message.content)
+        ok = true
+      }
+    } catch {
+      ok = false
+    }
+
+    if (!ok) {
+      const area = document.createElement('textarea')
+      area.value = message.content
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      try { ok = document.execCommand('copy') } catch { ok = false }
+      area.remove()
+    }
+
+    if (ok) {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    }
+    onToast?.(ok ? 'Réponse copiée.' : "La copie n'est pas disponible ici.")
+  }
+
   return (
-    <button onClick={onClick} disabled={disabled}
-      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-      style={{
-        display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 8px', borderRadius: 6,
-        fontSize: 12, color: active ? 'var(--accent)' : 'var(--text-tertiary)',
-        background: active ? 'var(--accent-bg)' : hov ? 'var(--bg-tertiary)' : 'transparent',
-        transition: 'background var(--t-fast), color var(--t-fast)',
-        opacity: disabled && !active ? 0.4 : 1,
-      }}
-    >{children}</button>
+    <div className="feedback-area">
+      <div className="message-actions">
+        {canRate && (
+          <>
+            <button
+              type="button"
+              className={vote === 'positif' ? 'positive active' : ''}
+              aria-label="Réponse utile"
+              aria-pressed={vote === 'positif'}
+              title="Réponse utile"
+              disabled={busy || !!vote}
+              onClick={() => send('positif')}
+            >
+              <Icon name="thumbUp" size={15} />
+            </button>
+            <button
+              type="button"
+              className={vote === 'negatif' ? 'negative active' : ''}
+              aria-label="Réponse peu utile"
+              aria-pressed={vote === 'negatif'}
+              title="Réponse peu utile"
+              disabled={busy || !!vote}
+              onClick={() => { setEditorOpen(true); haptic('light') }}
+            >
+              <Icon name="thumbDown" size={15} />
+            </button>
+          </>
+        )}
+        <button type="button" aria-label="Copier la réponse" title={copied ? 'Copié' : 'Copier la réponse'} onClick={copy}>
+          <Icon name={copied ? 'check' : 'copy'} size={15} />
+        </button>
+      </div>
+
+      {vote === 'negatif' && !editorOpen && (
+        <span className="feedback-saved"><Icon name="check" size={12} /> Retour envoyé</span>
+      )}
+
+      {editorOpen && !vote && (
+        <form
+          className="feedback-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            send('negatif', note.trim())
+          }}
+        >
+          <label htmlFor={`feedback-${message.id}`}>Qu'est-ce qui ne va pas ?</label>
+          <textarea
+            id={`feedback-${message.id}`}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="Décrivez le problème rencontré…"
+          />
+          <div className="feedback-form-actions">
+            <button type="button" onClick={() => setEditorOpen(false)}>Annuler</button>
+            <button type="submit" disabled={busy}>Envoyer</button>
+          </div>
+        </form>
+      )}
+    </div>
   )
 }
 
-function MessageBubble({ message, onCopy, onSubmitFeedback, onToast }) {
-  const [copied, setCopied] = useState(false)
-
-  const handleCopy = async () => {
-    if (!message.content) return
-    try {
-      await navigator.clipboard.writeText(message.content)
-      setCopied(true)
-      onCopy?.()
-      setTimeout(() => setCopied(false), 2000)
-    } catch {}
-  }
-
-  if (message.role === 'user') {
-    return (
-      <div style={{
-        display: 'flex', justifyContent: 'flex-end', width: '100%',
-        paddingLeft: isNative ? '6%' : '16%',
-        animation: 'slideUp .2s ease',
-      }}>
-        <div style={{
-          background: 'var(--user-bubble)', color: '#ffffff',
-          padding: '10px 15px', borderRadius: '18px 18px 4px 18px',
-          fontSize: 'var(--fs-base)', lineHeight: 1.6, maxWidth: '85%',
-          boxShadow: 'var(--shadow-sm)',
-        }}>
-          {renderMd(message.content)}
-        </div>
-      </div>
-    )
-  }
-
-  /* Erreur douce : visible mais sobre — la conversation reste lisible */
-  if (message.status === 'error') {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'flex-start', padding: '6px 0', animation: 'slideUp .2s ease' }}>
-        <div style={{
-          maxWidth: '88%',
-          background: 'var(--error-bg)', border: '1px solid var(--error-border)',
-          borderRadius: '4px 18px 18px 18px', padding: '12px 15px',
-        }}>
-          <p style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
-            <span aria-hidden style={{ color: 'var(--error)' }}>⚠</span> Connexion impossible
-          </p>
-          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.55, marginTop: 4 }}>
-            {message.content}
-          </p>
-          {message.userQuestion && (
-            <button
-              type="button"
-              onClick={() => chatActionsRef.current?.sendMessage(message.userQuestion)}
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10,
-                minHeight: 36, padding: '0 14px', borderRadius: 'var(--r-full)', fontSize: 'var(--fs-xs)', fontWeight: 600,
-                background: 'transparent', border: '1px solid var(--error-border)', color: 'var(--error)',
-                transition: 'background var(--t-fast)',
-              }}
-              onMouseEnter={e => e.currentTarget.style.background = 'var(--error-bg)'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-            >
-              <IcoRefresh /> Réessayer
-            </button>
-          )}
-        </div>
-      </div>
-    )
-  }
-
+/* ============================================================================
+   Messages
+   ========================================================================== */
+function BotMessage({ message, onSubmitFeedback, onToast }) {
   const loading = message.status === 'loading'
   const streaming = message.status === 'streaming'
   const done = message.status === 'done'
 
-  return (
-    <div style={{
-      display: 'flex', gap: 12, alignItems: 'flex-start',
-      animation: 'slideUp .2s ease', padding: '8px 0',
-    }}>
-      <div style={{
-        width: 28, height: 28, borderRadius: '50%', flexShrink: 0, overflow: 'hidden',
-        marginTop: 2, boxShadow: '0 1px 3px rgba(0,0,0,.2)',
-      }}>
-        <BrandLogo size={28} />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 'var(--fs-base)', color: 'var(--text-primary)', lineHeight: 1.7 }}>
-          {loading && <TypingDots label={message.statusLabel} />}
-          {(streaming || done) && message.content && (
-            <>
-              {renderMd(message.content)}
-              {streaming && (
-                <span style={{
-                  display: 'inline-block', width: 2, height: '1em', marginLeft: 2,
-                  background: 'var(--accent)', verticalAlign: 'text-bottom',
-                  animation: 'blink .8s step-end infinite',
-                }} />
-              )}
-            </>
-          )}
-
-          {message.mode === 'low' && (
-            <div style={{
-              marginTop: 14, padding: '14px',
-              background: 'var(--bg-secondary)', borderRadius: 8,
-              border: '1px solid var(--border-light)',
-              fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)',
-              animation: 'slideUp .25s ease',
-            }}>
-              <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8, fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Suggestions
-              </p>
-              <ul style={{ paddingLeft: 18, lineHeight: 1.8, listStyleType: 'disc' }}>
-                <li>Précisez votre demande (ex : « frais de scolarité ITT »)</li>
-                <li>Reformulez avec d'autres mots</li>
-                <li>Contactez le secrétariat : <a href="mailto:support@e-supptic.cm" style={{ color: 'var(--accent)', textDecoration: 'none' }}>support@e-supptic.cm</a></li>
-              </ul>
-            </div>
-          )}
-        </div>
-
-        {/* Feedback uniquement sur les réponses FAQ : l'API exige une FAQ résolvable */}
-        {done && message.content && message.mode === 'faq' && (
-          <FeedbackBar
-            faqId={message.faqId}
-            userQuestion={message.userQuestion}
-            score={message.score}
-            onSubmitFeedback={onSubmitFeedback}
-            onToast={onToast}
-          />
-        )}
-
-        {done && message.content && (
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: 6 }}>
-            <button
-              type="button" onClick={handleCopy} aria-label="Copier"
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 8px',
-                borderRadius: 6, fontSize: 12,
-                color: copied ? 'var(--accent)' : 'var(--text-tertiary)',
-                background: copied ? 'var(--accent-bg)' : 'transparent',
-                transition: 'background var(--t-fast), color var(--t-fast)',
-              }}
-              onMouseEnter={e => { if (!copied) e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
-              onMouseLeave={e => { if (!copied) e.currentTarget.style.background = 'transparent'; }}
-            >
-              {copied ? <><IcoCheck /> Copie</> : <><IcoCopy /> Copier</>}
-            </button>
+  if (message.status === 'error') {
+    return (
+      <div className="message-row">
+        <Avatar logo small />
+        <div className="message-block" style={{ maxWidth: '92%' }}>
+          <span className="message-author">{ASSISTANT_NAME}</span>
+          <div className="feedback-form" style={{ marginTop: 0 }}>
+            <p style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 650 }}>
+              <span aria-hidden style={{ color: 'var(--error)' }}>⚠</span> Connexion impossible
+            </p>
+            <p style={{ marginTop: 5, color: 'var(--ink-2)', fontSize: 11.5, lineHeight: 1.6 }}>{message.content}</p>
+            {message.userQuestion && (
+              <button
+                type="button"
+                onClick={() => chatActionsRef.current?.sendMessage(message.userQuestion)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10,
+                  minHeight: 34, padding: '0 12px', borderRadius: 'var(--r-full)',
+                  border: '1px solid var(--line-strong)', background: 'transparent',
+                  color: 'var(--ink)', fontSize: 10.5, fontWeight: 650,
+                }}
+              >
+                <IcoRefresh /> Réessayer
+              </button>
+            )}
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="message-row">
+      <Avatar logo small />
+      <div className="message-block">
+        <span className="message-author">{ASSISTANT_NAME}</span>
+        {loading ? (
+          <div className="typing-indicator" aria-label={`${ASSISTANT_NAME} écrit`}>
+            <span className="typing-dots"><i /><i /><i /></span>
+            {message.statusLabel && <span className="typing-label">{message.statusLabel}</span>}
+          </div>
+        ) : (
+          <div className="message-text">
+            {renderMd(message.content)}
+            {streaming && (
+              <span style={{
+                display: 'inline-block', width: 2, height: '1em', marginLeft: 2,
+                background: 'var(--accent)', verticalAlign: 'text-bottom',
+                animation: 'blink .8s step-end infinite',
+              }} />
+            )}
+          </div>
+        )}
+        {done && message.time && <span className="message-time">{message.time}</span>}
+        {done && message.content && (
+          <MessageFeedback message={message} onSubmit={onSubmitFeedback} onToast={onToast} />
         )}
       </div>
     </div>
   )
 }
 
-function Composer({ disabled, onSend, compact }) {
+function AssistantScreen({
+  messages,
+  showWelcome,
+  suggestions,
+  isProcessing,
+  sendMessage,
+  messageListRef,
+  onScroll,
+  onSubmitFeedback,
+  onToast,
+  serverStatus,
+  faqCount,
+  user,
+}) {
+  const offline = serverStatus === 'offline'
+
+  return (
+    <div className="chat-content">
+      <main
+        ref={messageListRef}
+        onScroll={onScroll}
+        className="message-list"
+        aria-live="polite"
+        aria-label="Conversation"
+      >
+        {showWelcome ? (
+          <Welcome
+            suggestions={suggestions}
+            disabled={isProcessing}
+            onSelect={sendMessage}
+            user={user}
+          />
+        ) : (
+          <div className="conversation-inner">
+            <div className="chat-date">Aujourd'hui</div>
+            {messages.map((message) => (
+              message.role === 'user' ? (
+                <div key={message.id} className="message-row user-row">
+                  <div className="message-block">
+                    <div className="user-bubble">{message.content}</div>
+                    {message.time && <span className="message-time">{message.time}</span>}
+                  </div>
+                </div>
+              ) : (
+                <BotMessage
+                  key={message.id}
+                  message={message}
+                  onSubmitFeedback={onSubmitFeedback}
+                  onToast={onToast}
+                />
+              )
+            ))}
+            <div className="chat-anchor" aria-hidden="true" />
+          </div>
+        )}
+      </main>
+      <Composer
+        disabled={isProcessing || offline}
+        onSend={sendMessage}
+        online={!offline}
+        faqCount={faqCount}
+      />
+    </div>
+  )
+}
+
+/* ============================================================================
+   Composeur
+   ========================================================================== */
+function Composer({ disabled, onSend, online, faqCount }) {
   const [value, setValue] = useState('')
   const ref = useRef(null)
   const MAX = 500
@@ -603,7 +664,7 @@ function Composer({ disabled, onSend, compact }) {
     const el = ref.current
     if (!el) return
     el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`
   }, [])
 
   const submit = useCallback(() => {
@@ -615,95 +676,246 @@ function Composer({ disabled, onSend, compact }) {
     if (ref.current) ref.current.style.height = 'auto'
   }, [value, disabled, onSend])
 
-  const onKey = e => {
-    // Sur mobile natif, Enter insère un saut de ligne (le bouton envoie) ;
-    // sur web, Enter envoie et Shift+Enter ajoute une ligne.
-    if (e.key === 'Enter' && !e.shiftKey && !isNative) { e.preventDefault(); submit() }
+  const onKey = (event) => {
+    // Sur mobile natif, Enter insère un saut de ligne (le bouton envoie).
+    if (event.key === 'Enter' && !event.shiftKey && !isNative) {
+      event.preventDefault()
+      submit()
+    }
   }
 
-  const canSend = value.length > 0 && !disabled
+  const canSend = value.trim().length > 0 && !disabled
 
   return (
-    <div style={{
-      flexShrink: 0, background: 'var(--bg-primary)',
-      borderTop: compact ? 'none' : '1px solid var(--border-light)',
-      paddingBottom: `calc(var(--safe-bottom) + var(--keyboard-offset))`,
-    }}>
-      <div style={{ maxWidth: 'var(--thread-max)', margin: '0 auto', padding: compact ? '8px 12px' : '12px 16px 16px' }}>
-        <div style={{
-          display: 'flex', alignItems: 'flex-end', gap: 8,
-          background: 'var(--bg-input)', border: '1px solid var(--border)',
-          borderRadius: 'var(--r-full)', padding: '5px 5px 5px 16px',
-          transition: 'border-color var(--t-fast)',
-        }}
-        onFocusCapture={e => e.currentTarget.style.borderColor = 'var(--accent-border)'}
-        onBlurCapture={e => e.currentTarget.style.borderColor = 'var(--border)'}
+    <div className="composer-area">
+      <div className="composer-inner">
+        <form
+          className="composer"
+          onSubmit={(event) => { event.preventDefault(); submit() }}
         >
+          <label className="sr-only" htmlFor="supone-question">Votre question</label>
           <textarea
-            ref={ref} value={value}
-            onChange={e => { setValue(e.target.value.slice(0, MAX)); autoResize() }}
+            id="supone-question"
+            ref={ref}
+            value={value}
+            onChange={(event) => { setValue(event.target.value.slice(0, MAX)); autoResize() }}
             onKeyDown={onKey}
-            placeholder="Envoyez un message..."
-            disabled={disabled} rows={1} aria-label="Message" autoComplete="off"
+            placeholder="Posez votre question…"
+            disabled={disabled}
+            rows={1}
+            autoComplete="off"
             enterKeyHint={isNative ? 'enter' : 'send'}
-            style={{
-              flex: 1, border: 'none', background: 'transparent', color: 'var(--text-primary)',
-              fontSize: 'var(--fs-base)', outline: 'none', resize: 'none', lineHeight: 1.5,
-              maxHeight: 160, padding: '8px 0', fontFamily: 'inherit',
-              opacity: disabled ? 0.5 : 1,
-            }}
           />
-          <button
-            type="button" onClick={submit} disabled={!canSend} aria-label="Envoyer"
-            style={{
-              width: 38, height: 38, borderRadius: '50%', flexShrink: 0, marginBottom: 1,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: canSend ? 'var(--accent)' : 'var(--bg-tertiary)',
-              color: canSend ? 'var(--on-accent)' : 'var(--text-tertiary)',
-              transition: 'background var(--t-fast), color var(--t-fast)',
-            }}
-          >
-            <IcoSend />
-          </button>
-        </div>
-        <p style={{ fontSize: 11.5, color: 'var(--text-tertiary)', textAlign: 'center', marginTop: 8 }}>
-          SUP'ONE peut faire des erreurs. Vérifiez les informations importantes.
-        </p>
+          <div className="composer-footer">
+            <span className="composer-status">
+              <i className={online ? '' : 'offline'} />
+              {online
+                ? `IA · ${faqCount != null ? Number(faqCount).toLocaleString('fr-FR') + ' FAQ' : 'en ligne'}`
+                : 'Serveur hors ligne'}
+            </span>
+            <button className="composer-send" type="submit" disabled={!canSend} aria-label="Envoyer le message">
+              <Icon name="send" size={17} />
+            </button>
+          </div>
+        </form>
+        <p className="chat-disclaimer">SUP'ONE peut faire des erreurs. Vérifiez les informations importantes.</p>
       </div>
     </div>
   )
 }
 
-function Toast({ message }) {
+/* ============================================================================
+   Profil
+   ========================================================================== */
+function ProfileScreen({ user, notificationsEnabled, onToggleNotifications, onAssistant, onLogin, onLogout, onSaveProfile }) {
+  const [editing, setEditing] = useState(false)
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const startEdit = () => {
+    setUsername(user?.username || '')
+    setEmail(user?.email || '')
+    setError('')
+    setEditing(true)
+  }
+
+  const save = async (event) => {
+    event.preventDefault()
+    if (saving) return
+    const name = username.trim()
+    const mail = email.trim()
+    if (name.length < 3) { setError('Le nom doit contenir au moins 3 caractères.'); return }
+    if (mail && !/^\S+@\S+\.\S+$/.test(mail)) { setError('Adresse email invalide.'); return }
+
+    setSaving(true)
+    setError('')
+    try {
+      await onSaveProfile({ username: name, email: mail })
+      setEditing(false)
+    } catch (e) {
+      setError(e.message || "La mise à jour n'a pas pu être enregistrée.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
-    <div role="status" style={{
-      position: 'fixed', bottom: 88, left: '50%',
-      transform: `translateX(-50%) translateY(${message ? 0 : 60}px)`,
-      background: 'var(--text-primary)', color: 'var(--bg-primary)',
-      padding: '9px 18px', borderRadius: 'var(--r-full)',
-      fontSize: 'var(--fs-sm)', fontWeight: 500, zIndex: 100,
-      boxShadow: 'var(--shadow-md)',
-      opacity: message ? 1 : 0,
-      transition: 'transform .3s cubic-bezier(0.16, 1, 0.3, 1), opacity .3s ease',
-      pointerEvents: 'none', whiteSpace: 'nowrap',
-      maxWidth: '90vw', overflow: 'hidden', textOverflow: 'ellipsis',
-    }}>
-      {message || '\u00A0'}
+    <div className="profile-page">
+      <div className="profile-inner">
+        <section className="profile-hero">
+          <Avatar label={user ? initials(user.username) : '?'} />
+          <h1>{user ? user.username : 'Invité'}</h1>
+          <p>{user ? (user.email || `Étudiant · ${SCHOOL_NAME}`) : `Vous utilisez SUP'ONE AI sans compte`}</p>
+          <span className="profile-badge">{user ? `Étudiant · ${SCHOOL_NAME}` : 'Accès invité'}</span>
+        </section>
+
+        {user && editing && (
+          <section className="profile-section">
+            <h2>Mon compte</h2>
+            <form className="profile-edit" onSubmit={save}>
+              <label htmlFor="profile-name">Nom</label>
+              <input
+                id="profile-name"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                autoComplete="name"
+                maxLength={60}
+              />
+              <label htmlFor="profile-email">Email</label>
+              <input
+                id="profile-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                placeholder="vous@exemple.com"
+                maxLength={120}
+              />
+              {error && <p className="profile-error" role="alert">{error}</p>}
+              <div className="profile-edit-actions">
+                <button type="button" disabled={saving} onClick={() => { setEditing(false); setError('') }}>Annuler</button>
+                <button type="submit" className="primary" disabled={saving}>
+                  {saving ? 'Enregistrement…' : 'Enregistrer'}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        <section className="profile-section">
+          <h2>Préférences</h2>
+          <div className="setting-row">
+            <span className="setting-icon"><Icon name="bell" size={19} /></span>
+            <div><strong>Notifications de l'école</strong><small>Annonces, devoirs et résultats</small></div>
+            <button
+              className={notificationsEnabled ? 'switch checked' : 'switch'}
+              type="button"
+              role="switch"
+              aria-checked={notificationsEnabled}
+              aria-label="Notifications de l'école"
+              onClick={onToggleNotifications}
+            ><span /></button>
+          </div>
+          <div className="setting-row">
+            <span className="setting-icon"><Icon name="chat" size={19} /></span>
+            <div><strong>Langue</strong><small>Français</small></div>
+          </div>
+        </section>
+
+        <section className="profile-section privacy-section">
+          <h2>Confidentialité</h2>
+          <div className="privacy-row">
+            <Icon name="shield" size={21} />
+            <p>Vos données scolaires restent accessibles uniquement depuis votre compte.</p>
+          </div>
+        </section>
+
+        <div className="profile-actions">
+          {user ? (
+            <>
+              {!editing && (
+                <button type="button" onClick={startEdit}>
+                  <Icon name="user" size={17} /> Modifier le profil
+                </button>
+              )}
+              <button type="button" className="danger" onClick={onLogout}>
+                <Icon name="logout" size={17} /> Se déconnecter
+              </button>
+            </>
+          ) : (
+            <button type="button" className="primary" onClick={() => onLogin('login')}>
+              <Icon name="login" size={17} /> Se connecter
+            </button>
+          )}
+          <button type="button" onClick={onAssistant}>
+            <Icon name="chat" size={17} /> Revenir à l'assistant
+          </button>
+        </div>
+        <p className="profile-footnote">SUP'ONE AI · {SCHOOL_NAME} · v{APP_VERSION}</p>
+      </div>
     </div>
   )
+}
+
+/* ============================================================================
+   Déconnexion / état déconnecté
+   ========================================================================== */
+function LogoutDialog({ onCancel, onConfirm }) {
+  return (
+    <div className="dialog-backdrop" onClick={onCancel}>
+      <section className="dialog-card" role="dialog" aria-modal="true" aria-labelledby="logout-title" onClick={(event) => event.stopPropagation()}>
+        <h2 id="logout-title">Se déconnecter ?</h2>
+        <p>Vous pourrez vous reconnecter pour retrouver vos conversations.</p>
+        <div className="dialog-actions">
+          <button type="button" onClick={onCancel}>Annuler</button>
+          <button className="danger-button" type="button" onClick={onConfirm}>Se déconnecter</button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function LoggedOutScreen({ onLogin, onContinue }) {
+  return (
+    <div className="logged-out-screen">
+      <span className="logged-out-logo"><Icon name="school" size={32} /></span>
+      <h1>À bientôt !</h1>
+      <p>Vous êtes déconnecté de votre espace {SCHOOL_NAME}.</p>
+      <div className="profile-actions">
+        <button type="button" className="primary" onClick={onLogin}>
+          <Icon name="login" size={17} /> Se reconnecter
+        </button>
+        <button type="button" onClick={onContinue}>
+          <Icon name="chat" size={17} /> Continuer sans compte
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ============================================================================
+   Utilitaires d'écran
+   ========================================================================== */
+function Toast({ message }) {
+  if (!message) return null
+  return <div className="toast" role="status">{message}</div>
 }
 
 function ScrollFab({ visible, onClick }) {
   return (
     <button
-      type="button" onClick={onClick} aria-label="Descendre"
+      type="button"
+      onClick={onClick}
+      aria-label="Descendre"
       style={{
         position: 'absolute',
-        bottom: `calc(80px + var(--safe-bottom) + var(--keyboard-offset))`,
+        bottom: `calc(96px + var(--safe-bottom) + var(--keyboard-offset))`,
         right: isNative ? 'max(12px, env(safe-area-inset-right))' : 16,
         width: 36, height: 36, borderRadius: '50%',
-        background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-        color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'var(--surface)', border: '1px solid var(--line)',
+        color: 'var(--ink-2)', display: 'flex', alignItems: 'center', justifyContent: 'center',
         boxShadow: 'var(--shadow-sm)', zIndex: 10,
         opacity: visible ? 1 : 0,
         transform: visible ? 'translateY(0)' : 'translateY(8px)',
@@ -725,14 +937,10 @@ function LoadingScreen() {
       <div style={{ width: 40, height: 40, overflow: 'hidden', borderRadius: '50%', boxShadow: 'var(--shadow-sm)', animation: 'pulse 1.5s ease infinite' }}>
         <BrandLogo size={40} />
       </div>
-      <div style={{ textAlign: 'center' }}>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', fontWeight: 500 }}>Chargement...</p>
-      </div>
+      <p style={{ fontSize: 12, color: 'var(--ink-2)', fontWeight: 500 }}>Chargement...</p>
     </div>
   )
 }
-
-/* AuthPage vit dans ./components/AuthPage.jsx (même design system). */
 
 function InstallBanner({ onInstall, onDismiss }) {
   return (
@@ -740,18 +948,18 @@ function InstallBanner({ onInstall, onDismiss }) {
       display: 'flex', alignItems: 'center', gap: 12,
       margin: '10px auto 0', padding: '10px 12px 10px 14px',
       maxWidth: 'var(--thread-max)', width: 'calc(100% - 32px)',
-      background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-      borderRadius: 'var(--r-md)', animation: 'slideDown .25s ease',
+      background: 'var(--surface)', border: '1px solid var(--line)',
+      borderRadius: 'var(--r-md)', animation: 'slideDown .25s ease', flexShrink: 0,
     }}>
       <div style={{ width: 36, height: 36, borderRadius: '50%', overflow: 'hidden', flexShrink: 0 }}>
         <BrandLogo size={36} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: 'var(--fs-sm)', fontWeight: 600 }}>Installer SUP'ONE AI</p>
-        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginTop: 1 }}>Accès rapide depuis l'écran d'accueil</p>
+        <p style={{ fontSize: 12, fontWeight: 600 }}>Installer SUP'ONE AI</p>
+        <p style={{ fontSize: 11, color: 'var(--ink-2)', marginTop: 1 }}>Accès rapide depuis l'écran d'accueil</p>
       </div>
-      <button onClick={onInstall} style={{ minHeight: 34, padding: '0 14px', background: 'var(--accent)', color: 'var(--on-accent)', borderRadius: 'var(--r-full)', fontSize: 'var(--fs-xs)', fontWeight: 600, flexShrink: 0 }}>Installer</button>
-      <button onClick={onDismiss} aria-label="Fermer" style={{ color: 'var(--text-tertiary)', padding: 6, fontSize: 16, lineHeight: 1 }}>&times;</button>
+      <button onClick={onInstall} style={{ minHeight: 34, padding: '0 14px', background: 'var(--control)', color: 'var(--on-control)', borderRadius: 'var(--r-full)', fontSize: 11, fontWeight: 600, flexShrink: 0 }}>Installer</button>
+      <button onClick={onDismiss} aria-label="Fermer" style={{ color: 'var(--ink-3)', padding: 6, fontSize: 16, lineHeight: 1 }}>&times;</button>
     </div>
   )
 }
@@ -763,17 +971,17 @@ function OfflineBanner({ onRetry, retrying }) {
       margin: '10px auto 0', padding: '10px 12px 10px 14px',
       maxWidth: 'var(--thread-max)', width: 'calc(100% - 32px)',
       background: 'var(--error-bg)', border: '1px solid var(--error-border)',
-      borderRadius: 'var(--r-md)', animation: 'slideDown .25s ease',
+      borderRadius: 'var(--r-md)', animation: 'slideDown .25s ease', flexShrink: 0,
     }}>
       <span style={{ color: 'var(--error)', flexShrink: 0 }}><IcoWifiOff /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>Connexion impossible</p>
-        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginTop: 1 }}>Vérifiez votre connexion internet puis réessayez</p>
+        <p style={{ fontSize: 12, fontWeight: 600 }}>Connexion impossible</p>
+        <p style={{ fontSize: 11, color: 'var(--ink-2)', marginTop: 1 }}>Vérifiez votre connexion internet puis réessayez</p>
       </div>
       <button onClick={onRetry} disabled={retrying} style={{
         minHeight: 36, padding: '0 14px', borderRadius: 'var(--r-full)', flexShrink: 0,
         background: 'transparent', border: '1px solid var(--error-border)',
-        color: 'var(--error)', fontSize: 'var(--fs-xs)', fontWeight: 600,
+        color: 'var(--error)', fontSize: 11, fontWeight: 600,
         opacity: retrying ? 0.6 : 1,
       }}>
         {retrying ? '…' : 'Réessayer'}
@@ -785,9 +993,9 @@ function OfflineBanner({ onRetry, retrying }) {
 function DegradedBanner() {
   return (
     <div style={{
-      padding: '7px 16px', textAlign: 'center', fontSize: 'var(--fs-xs)', fontWeight: 500,
+      padding: '7px 16px', textAlign: 'center', fontSize: 11, fontWeight: 500,
       color: 'var(--warning)', background: 'var(--warning-bg)',
-      borderBottom: '1px solid var(--warning-border)',
+      borderBottom: '1px solid var(--warning-border)', flexShrink: 0,
     }}>
       Base FAQ en cours d'indexation
     </div>
@@ -799,41 +1007,35 @@ function AboutModal({ open, onClose }) {
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'var(--overlay)', animation: 'fadeIn .2s ease',
+      background: 'var(--overlay)', animation: 'fadeIn .2s ease', padding: 20,
     }}>
       <div style={{
         width: '100%', maxWidth: 440, padding: 28, borderRadius: 'var(--r-lg)',
-        background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
+        background: 'var(--surface)', border: '1px solid var(--line)',
         boxShadow: 'var(--shadow-md)', position: 'relative',
         animation: 'slideUp .25s cubic-bezier(0.16, 1, 0.3, 1)',
       }}>
-        <button onClick={onClose} style={{
+        <button onClick={onClose} aria-label="Fermer" style={{
           position: 'absolute', top: 12, right: 12,
           width: 28, height: 28, borderRadius: 6,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--text-tertiary)', background: 'transparent',
-        }}
-        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-        >
-          <Svg size={14}>{stroke('M18 6L6 18M6 6l12 12', 1.5)}</Svg>
+          color: 'var(--ink-3)', background: 'transparent',
+        }}>
+          <Icon name="close" size={15} />
         </button>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          <div style={{
-            width: 40, height: 40, borderRadius: '50%', marginBottom: 14, overflow: 'hidden',
-            display: 'inline-block', boxShadow: 'var(--shadow-sm)',
-          }}>
+          <div style={{ width: 40, height: 40, borderRadius: '50%', marginBottom: 14, overflow: 'hidden', display: 'inline-block', boxShadow: 'var(--shadow-sm)' }}>
             <BrandLogo size={40} />
           </div>
-          <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>SUP'ONE AI</h2>
+          <h2 style={{ fontSize: 17, fontWeight: 700 }}>SUP'ONE AI</h2>
         </div>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
-          Assistant virtuel intelligent pour SUP'PTIC. Développé par l'équipe SUP'ONE.
+        <p style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.6, marginBottom: 12 }}>
+          Assistant virtuel intelligent pour {SCHOOL_NAME}. Développé par l'équipe SUP'ONE.
         </p>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 12 }}>
+        <p style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.6, marginBottom: 12 }}>
           {renderMd(`**Version :** ${APP_VERSION}`)}
         </p>
-        <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+        <p style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.6 }}>
           Plus d'infos : <a href="https://e-supptic.cm/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>e-supptic.cm</a>
         </p>
       </div>
@@ -841,134 +1043,30 @@ function AboutModal({ open, onClose }) {
   )
 }
 
-function ProfileModal({ open, onClose, user, onLogout, onSave }) {
-  const [editing, setEditing] = useState(false)
-  const [username, setUsername] = useState(user?.username ?? '')
-  const [email, setEmail] = useState(user?.email ?? '')
-
-  useEffect(() => {
-    if (user) { setUsername(user.username); setEmail(user.email); setEditing(false) }
-  }, [user, open])
-
-  if (!open || !user) return null
-
-  const save = () => {
-    const updated = { ...user, username: username.trim() || user.username, email: email.trim() || user.email }
-    try { localStorage.setItem('supone-user', JSON.stringify(updated)) } catch {}
-    onSave?.(updated)
-    onClose()
-  }
-
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'var(--overlay)', animation: 'fadeIn .2s ease',
-    }}>
-      <div style={{
-        width: '100%', maxWidth: 360, padding: 28, borderRadius: 'var(--r-lg)',
-        background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-        position: 'relative', animation: 'slideUp .25s cubic-bezier(0.16, 1, 0.3, 1)', textAlign: 'center',
-      }}>
-        <button onClick={onClose} style={{
-          position: 'absolute', top: 12, right: 12,
-          width: 28, height: 28, borderRadius: 6,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--text-tertiary)',
-        }}
-        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-        >
-          <Svg size={14}>{stroke('M18 6L6 18M6 6l12 12', 1.5)}</Svg>
-        </button>
-        <div style={{
-          width: 64, height: 64, borderRadius: '50%',
-          background: 'var(--accent-bg)', border: '1px solid var(--accent-border)',
-          color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 24, fontWeight: 600, margin: '0 auto 16px',
-        }}>
-          {username.charAt(0).toUpperCase()}
-        </div>
-        {!editing ? (
-          <>
-            <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}>{user.username}</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginTop: 4, marginBottom: 20, overflowWrap: 'break-word' }}>{user.email}</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <button onClick={() => setEditing(true)} style={{ minHeight: 42, borderRadius: 'var(--r-sm)', background: 'var(--bg-tertiary)', border: '1px solid var(--border-light)', fontWeight: 500, fontSize: 'var(--fs-sm)', color: 'var(--text-primary)' }}>Modifier le profil</button>
-              <button onClick={() => { onLogout(); onClose(); }} style={{ minHeight: 42, borderRadius: 'var(--r-sm)', background: 'var(--error-bg)', color: 'var(--error)', fontWeight: 500, fontSize: 'var(--fs-sm)' }}>Déconnexion</button>
-            </div>
-          </>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <input value={username} onChange={e => setUsername(e.target.value)} placeholder="Nom" aria-label="Nom" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)' }} />
-            <input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Email" type="email" style={{ minHeight: 42, padding: '9px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)' }} />
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
-              <button onClick={() => setEditing(false)} style={{ minHeight: 38, padding: '0 14px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>Annuler</button>
-              <button onClick={save} style={{ minHeight: 38, padding: '0 16px', borderRadius: 'var(--r-sm)', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>Enregistrer</button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function UserAvatarButton({ user, onProfileClick, onLogout }) {
-  const [show, setShow] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const h = e => { if (ref.current && !ref.current.contains(e.target)) setShow(false) }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [])
-
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setShow(!show)} aria-label="Menu du profil" style={{
-        width: 34, height: 34, borderRadius: '50%', marginLeft: 4,
-        background: 'var(--accent-bg)', border: '1px solid var(--accent-border)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--accent)',
-      }}>
-        {user.username.charAt(0).toUpperCase()}
-      </button>
-      {show && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', right: 0,
-          background: 'var(--bg-secondary)', border: '1px solid var(--border-light)',
-          borderRadius: 'var(--r-md)', minWidth: 160, zIndex: 60,
-          animation: 'slideUp .2s ease', padding: '4px',
-          boxShadow: 'var(--shadow-md)',
-        }}>
-          <button onClick={() => { onProfileClick(); setShow(false) }} style={{ width: '100%', textAlign: 'left', minHeight: 40, padding: '0 12px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--text-primary)', background: 'transparent' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-hover)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >Mon profil</button>
-          <button onClick={() => { onLogout(); setShow(false) }} style={{ width: '100%', textAlign: 'left', minHeight: 40, padding: '0 12px', borderRadius: 'var(--r-sm)', fontSize: 'var(--fs-sm)', color: 'var(--error)', background: 'transparent' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--error-bg)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-          >Déconnexion</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
+/* ============================================================================
+   Application
+   ========================================================================== */
 export default function App() {
   const chat = useChat()
   const pwa = usePwaInstall()
-  const { isDark, toggleTheme } = useTheme()
+  const { theme, toggleTheme } = useTheme()
+  const [screen, setScreen] = useState('chat')
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [logoutOpen, setLogoutOpen] = useState(false)
+  const [loggedOut, setLoggedOut] = useState(false)
   const [showScrollFab, setShowScrollFab] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [user, setUser] = useState(null)
   const [authView, setAuthView] = useState(null)
   const [authError, setAuthError] = useState(null)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   // APK compilé sans VITE_API_URL : on ouvre directement la configuration du backend
   const [showServer, setShowServer] = useState(() => isNative && !getApiBase())
-  const [showProfile, setShowProfile] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
+    try { return localStorage.getItem('supone-notifications') !== '0' } catch { return true }
+  })
+  const { refreshHistory } = chat
 
   useEffect(() => {
     let cancelled = false
@@ -978,11 +1076,15 @@ export default function App() {
       if (cancelled) return
       if (validUser) {
         setUser(validUser)
-        chat.refreshHistory()
+        refreshHistory()
       }
     })()
     return () => { cancelled = true }
-  }, [])
+  }, [refreshHistory])
+
+  useEffect(() => {
+    try { localStorage.setItem('supone-notifications', notificationsEnabled ? '1' : '0') } catch { /* ignore */ }
+  }, [notificationsEnabled])
 
   useNativeKeyboard()
 
@@ -995,6 +1097,8 @@ export default function App() {
         : await apiLogin(credentials)
       setUser(userData)
       setAuthView(null)
+      setLoggedOut(false)
+      setScreen('chat')
       chat.showToastMsg(`Bienvenue ${userData.username} !`)
       chat.refreshHistory()
     } catch (e) {
@@ -1008,20 +1112,30 @@ export default function App() {
     apiLogout()
     setUser(null)
     chat.resetChat()
+    setLogoutOpen(false)
+    setDrawerOpen(false)
+    setLoggedOut(true)
+    setScreen('chat')
   }
 
-  const handleRefresh = useCallback(async () => {
+  const handleSaveProfile = async ({ username, email }) => {
+    const saved = await apiUpdateProfile({ username, email })
+    setUser(saved)
+    chat.showToastMsg('Profil mis à jour')
+  }
+
+  const handleRefresh = async () => {
     setRefreshing(true)
-    await chat.refreshHealth()
+    const status = await chat.refreshHealth()
     setRefreshing(false)
-    if (chat.online) chat.showToastMsg('Connexion restaurée')
-  }, [chat])
+    if (status === 'online') chat.showToastMsg('Connexion restaurée')
+  }
 
   const handleScroll = () => {
     chat.onListScroll()
     const el = chat.listRef.current
     if (!el) return
-    setShowScrollFab(el.scrollHeight - el.scrollTop - el.clientHeight < 100)
+    setShowScrollFab(el.scrollHeight - el.scrollTop - el.clientHeight > 120)
   }
 
   const handleInstall = async () => {
@@ -1029,118 +1143,111 @@ export default function App() {
     if (ok) chat.showToastMsg('Installée !')
   }
 
-  const theme = isDark ? 'dark' : 'light'
-
-  /* Pipeline courant : pilule discrète dans le header, masquée sur petits écrans */
-  const SUBTLE_STATUS = {
-    'Pipeline IA actif': { text: 'IA avancée', tone: 'accent' },
-    'FAQ intelligente': { text: 'FAQ intelligente', tone: 'neutral' },
-    'Indexation requise': { text: 'Indexation…', tone: 'warning' },
-    'Base vide': { text: 'Base vide', tone: 'warning' },
-    'Hors ligne': null,
+  const setTheme = (next) => {
+    if (next !== theme) toggleTheme()
   }
-  const subtle = SUBTLE_STATUS[chat.pipelineLabel]
-  const subtleIcons = chat.serverStatus !== 'offline' && subtle
-    ? <SubtlePill text={subtle.text} tone={subtle.tone} />
-    : null
+
+  const openLogin = (mode = 'login') => {
+    setAuthError(null)
+    setAuthView(mode)
+    setLoggedOut(false)
+  }
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE + KEYFRAMES }} />
-      <div data-theme={theme} style={{
-        width: '100%', height: '100vh', height: '100dvh',
-        display: 'flex', flexDirection: 'column',
-        background: 'var(--bg-primary)', overflow: 'hidden',
-      }}>
-        <Sidebar
-          open={sidebarOpen} onClose={() => setSidebarOpen(false)}
-          history={isAuthenticating ? null : (chat.history || [])}
-          onSelect={chat.loadThread}
-          onShowAbout={() => setShowAbout(true)}
-          onShowServer={() => setShowServer(true)}
-          onNewChat={chat.resetChat}
-          serverStatus={chat.serverStatus}
-          faqCount={chat.healthInfo?.faq_count}
-        />
-
-        {pwa.showBanner && <InstallBanner onInstall={handleInstall} onDismiss={pwa.dismiss} />}
-        {chat.serverStatus === 'offline' && (
-          <OfflineBanner
-            onRetry={handleRefresh}
-            retrying={refreshing}
-            onConfigure={() => setShowServer(true)}
+      <style dangerouslySetInnerHTML={{ __html: GLOBAL_STYLE + INTERFACE_STYLE + KEYFRAMES }} />
+      <div className="supone-app" data-theme={theme}>
+        <div className="app-window">
+          <AppDrawer
+            open={drawerOpen}
+            user={user}
+            history={chat.history || []}
+            serverStatus={chat.serverStatus}
+            faqCount={chat.healthInfo?.faq_count}
+            theme={theme}
+            onClose={() => setDrawerOpen(false)}
+            onNew={() => { chat.resetChat(); setScreen('chat'); setDrawerOpen(false); setLoggedOut(false) }}
+            onSelect={chat.loadThread}
+            onProfile={() => { setScreen('profile'); setDrawerOpen(false) }}
+            onTheme={setTheme}
+            onShowAbout={() => setShowAbout(true)}
+            onLogin={() => openLogin('login')}
+            onLogout={() => { setDrawerOpen(false); setLogoutOpen(true) }}
           />
-        )}
-        {chat.serverStatus === 'degraded' && <DegradedBanner />}
 
-        <Header
-          isDark={isDark}
-          onToggleTheme={toggleTheme}
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          user={user}
-          onAuthClick={() => setAuthView('login')}
-          onProfileClick={() => setShowProfile(true)}
-          onLogout={handleLogout}
-          subtleIcons={subtleIcons}
-        />
-
-        {isAuthenticating ? (
-          <LoadingScreen />
-        ) : authView ? (
-          <AuthPage
-            mode={authView}
-            submitting={isAuthenticating}
-            serverError={authError}
-            onSwitch={() => { setAuthError(null); setAuthView(authView === 'login' ? 'signup' : 'login') }}
-            onLogin={handleLogin}
-          />
-        ) : (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, animation: 'fadeIn .3s ease', position: 'relative' }}>
-            <main
-              ref={chat.listRef}
-              onScroll={handleScroll}
-              onFocusCapture={e => chat.scrollToBottom()}
-              aria-live="polite"
-              aria-label="Conversation"
-              style={{
-                flex: 1, overflowY: 'auto',
-                maxWidth: isNative ? '100%' : 'var(--thread-max)',
-                width: '100%', margin: '0 auto',
-                padding: isNative ? '12px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))' : '16px 16px 8px',
-                display: 'flex', flexDirection: 'column',
-                scrollBehavior: 'smooth',
-              }}
-            >
-              {chat.showWelcome ? (
-                <Welcome suggestions={chat.suggestions} disabled={chat.isProcessing} onSelect={chat.sendMessage} user={user} />
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {chat.messages.map(msg => (
-                    <MessageBubble
-                      key={msg.id} message={msg}
-                      onCopy={() => chat.showToastMsg('Copie')}
-                      onSubmitFeedback={chat.sendFeedback}
-                      onToast={chat.showToastMsg}
-                    />
-                  ))}
-                </div>
-              )}
-            </main>
-
-            <ScrollFab visible={showScrollFab} onClick={() => { chat.scrollToBottom(); setShowScrollFab(false) }} />
-
-            <Composer
-              disabled={chat.isProcessing || chat.serverStatus === 'offline'}
-              onSend={chat.sendMessage}
-              compact={isNative}
+          <section className="app-main">
+            <AppHeader
+              screen={screen}
+              user={user}
+              onDrawer={() => setDrawerOpen(true)}
+              onHistory={() => setDrawerOpen(true)}
+              onProfile={() => setScreen('profile')}
+              onLogin={() => openLogin('login')}
             />
-          </div>
-        )}
 
-        <Toast message={chat.toast} />
+            {pwa.showBanner && <InstallBanner onInstall={handleInstall} onDismiss={pwa.dismiss} />}
+            {chat.serverStatus === 'offline' && (
+              <OfflineBanner onRetry={handleRefresh} retrying={refreshing} />
+            )}
+            {chat.serverStatus === 'degraded' && <DegradedBanner />}
+
+            {isAuthenticating ? (
+              <LoadingScreen />
+            ) : authView ? (
+              <AuthPage
+                mode={authView}
+                submitting={isAuthenticating}
+                serverError={authError}
+                onSwitch={() => { setAuthError(null); setAuthView(authView === 'login' ? 'signup' : 'login') }}
+                onLogin={handleLogin}
+              />
+            ) : loggedOut ? (
+              <LoggedOutScreen
+                onLogin={() => openLogin('login')}
+                onContinue={() => { setLoggedOut(false); setScreen('chat') }}
+              />
+            ) : screen === 'profile' ? (
+              <ProfileScreen
+                user={user}
+                notificationsEnabled={notificationsEnabled}
+                onToggleNotifications={() => setNotificationsEnabled((previous) => !previous)}
+                onAssistant={() => setScreen('chat')}
+                onLogin={openLogin}
+                onLogout={() => setLogoutOpen(true)}
+                onSaveProfile={handleSaveProfile}
+              />
+            ) : (
+              <>
+                <AssistantScreen
+                  messages={chat.messages}
+                  showWelcome={chat.showWelcome}
+                  suggestions={chat.suggestions}
+                  isProcessing={chat.isProcessing}
+                  sendMessage={chat.sendMessage}
+                  messageListRef={chat.listRef}
+                  onScroll={handleScroll}
+                  onSubmitFeedback={chat.sendFeedback}
+                  onToast={chat.showToastMsg}
+                  serverStatus={chat.serverStatus}
+                  faqCount={chat.healthInfo?.faq_count}
+                  user={user}
+                />
+                <ScrollFab visible={showScrollFab} onClick={() => { chat.scrollToBottom(); setShowScrollFab(false) }} />
+              </>
+            )}
+          </section>
+
+          {logoutOpen && (
+            <LogoutDialog
+              onCancel={() => setLogoutOpen(false)}
+              onConfirm={handleLogout}
+            />
+          )}
+          <Toast message={chat.toast} />
+        </div>
+
         <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
         <ServerSettings open={showServer} onClose={() => setShowServer(false)} />
-        <ProfileModal open={showProfile} onClose={() => setShowProfile(false)} user={user} onLogout={handleLogout} onSave={(u) => { setUser(u); chat.showToastMsg('Profil mis à jour'); }} />
       </div>
     </>
   )

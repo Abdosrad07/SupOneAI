@@ -96,6 +96,8 @@ export default defineConfig({
   },
   server: {
     port: 5174,
+    // Domaine d'aperçu cloud (sous-domaines uniquement)
+    allowedHosts: ['.freebuff.site'],
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8001',

@@ -83,7 +83,6 @@ export function useChat() {
   const [isProcessing, setIsProcessing]   = useState(false);
   const [serverStatus, setServerStatus]   = useState('checking');
   const [gen3Available, setGen3Available] = useState(false);
-  const [pipelineLabel, setPipelineLabel] = useState('…');
   const [healthInfo, setHealthInfo]       = useState(null);
   const [toast, setToast]                 = useState('');
 
@@ -94,31 +93,21 @@ export function useChat() {
   const pendingLocalIdRef  = useRef(null);
 
   const showWelcome = messages.length === 0;
-  const online = serverStatus === 'online' || serverStatus === 'degraded';
 
   // ── Santé ────────────────────────────────────────────────────────────────
 
   const refreshHealth = useCallback(async () => {
-    setServerStatus('checking');
     try {
       const data   = await fetchHealth();
       const status = resolveServerStatus(data, false);
       setServerStatus(status);
       setHealthInfo(data);
       setGen3Available(Boolean(data.gen3?.available));
-
-      if (status === 'offline')                    setPipelineLabel('Hors ligne');
-      else if (data.phase1 === 'indexing_required') setPipelineLabel('Indexation requise');
-      else if (data.phase1 === 'empty')             setPipelineLabel('Base vide');
-      else if (data.gen3?.available)                setPipelineLabel('Pipeline IA actif');
-      else                                          setPipelineLabel('FAQ intelligente');
-
       return status;
     } catch {
       setServerStatus('offline');
       setGen3Available(false);
       setHealthInfo(null);
-      setPipelineLabel('Hors ligne');
       return 'offline';
     }
   }, []);
@@ -196,12 +185,15 @@ export function useChat() {
   // ── Init ─────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    refreshHealth();
-    refreshHistory();
+    // Différé d'un tick : le premier rendu affiche déjà l'état « checking ».
+    const initial = setTimeout(() => {
+      refreshHealth();
+      refreshHistory();
+    }, 0);
     getSuggestions().then(setSuggestions);
 
     const id = setInterval(refreshHealth, HEALTH_POLL_MS);
-    return () => clearInterval(id);
+    return () => { clearTimeout(initial); clearInterval(id); };
   }, [refreshHealth, refreshHistory]);
 
   // ── Scroll ───────────────────────────────────────────────────────────────
@@ -279,8 +271,10 @@ export function useChat() {
       userScrolledRef.current   = false;
       lastUserQuestionRef.current = question;
 
+      const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
       // Message utilisateur
-      const userMsg = { id: nextId(), role: 'user', content: question };
+      const userMsg = { id: nextId(), role: 'user', content: question, time: now };
       setMessages((m) => [...m, userMsg]);
       scrollToBottom(true);
 
@@ -295,6 +289,7 @@ export function useChat() {
           statusLabel: 'Réflexion…',
           content: '',
           userQuestion: question,
+          time: now,
         },
       ]);
 
@@ -412,7 +407,6 @@ export function useChat() {
           )
         );
         setServerStatus('offline');
-        setPipelineLabel('Hors ligne');
         // L'entrée locale est déjà en place ; pas besoin de la recréer.
       } finally {
         setIsProcessing(false);
@@ -482,10 +476,7 @@ export function useChat() {
     messages,
     suggestions,
     isProcessing,
-    online,
     serverStatus,
-    gen3Available,
-    pipelineLabel,
     healthInfo,
     toast,
     showWelcome,
@@ -500,8 +491,6 @@ export function useChat() {
     sendFeedback,
     onListScroll,
     scrollToBottom: () => scrollToBottom(true),
-    userScrolledRef,
     showToastMsg,
-    lastUserQuestion: () => lastUserQuestionRef.current,
   };
 }

@@ -5,12 +5,15 @@ Endpoints d'authentification pour l'application mobile.
 - POST /api/auth/login/    : connexion (retourne le token DRF)
 - POST /api/auth/logout/   : suppression du token (authentifié)
 - GET  /api/auth/me/       : profil de l'utilisateur courant (authentifié)
+- PATCH /api/auth/me/      : mise à jour du nom et de l'email (authentifié)
 
 Les tokens reposent sur rest_framework.authtoken (déjà installé et migré).
 Throttling : 30 req/h sur login et register pour freiner le brute-force.
 """
 
 from django.contrib.auth import authenticate
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
@@ -27,12 +30,13 @@ class AuthRateThrottle(ScopedRateThrottle):
     throttle_scope = "auth"
 
 
+def _user_payload(user) -> dict:
+    return {"id": user.id, "username": user.username, "email": user.email}
+
+
 def _token_payload(user) -> dict:
     token, _ = Token.objects.get_or_create(user=user)
-    return {
-        "token": token.key,
-        "user": {"id": user.id, "username": user.username, "email": user.email},
-    }
+    return {"token": token.key, "user": _user_payload(user)}
 
 
 @api_view(["POST"])
@@ -99,9 +103,39 @@ def logout(request):
     return Response({"detail": "Déconnecté."})
 
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH"])
 @permission_classes([IsAuthenticated])
 def me(request):
-    """Profil de l'utilisateur courant (validation du token au démarrage)."""
-    u = request.user
-    return Response({"id": u.id, "username": u.username, "email": u.email})
+    """Profil courant : lecture (validation du token) et mise à jour."""
+    user = request.user
+
+    if request.method == "PATCH":
+        username = (request.data.get("username") or "").strip()
+        email = (request.data.get("email") or "").strip()
+
+        errors = {}
+        if len(username) < 3:
+            errors["username"] = "3 caractères minimum."
+        elif len(username) > 60:
+            errors["username"] = "60 caractères maximum."
+        elif (
+            CustomUser.objects.filter(username__iexact=username)
+            .exclude(pk=user.pk)
+            .exists()
+        ):
+            errors["username"] = "Ce nom est déjà pris."
+
+        if email:
+            try:
+                validate_email(email)
+            except ValidationError:
+                errors["email"] = "Email invalide."
+
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+
+        user.username = username
+        user.email = email
+        user.save(update_fields=["username", "email"])
+
+    return Response(_user_payload(user))
