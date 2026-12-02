@@ -2,6 +2,10 @@
 # Dépendances — Chatbot SUP'PTIC (fichier canonique, utilisé au déploiement)
 # ============================================================================
 
+# Wheel PyTorch CPU uniquement : ~200 Mo au lieu de ~900 Mo (pas de CUDA sur
+# le serveur). Accélère et allège le build cloud (Render, Railway, Docker).
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # --- Framework web & API --------------------------------------------------
 Django==4.2.7
 djangorestframework==3.14.0
