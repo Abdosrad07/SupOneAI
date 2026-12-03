@@ -1,32 +1,32 @@
 """
-llm_client.py — Client Gemini API (google-generativeai).
-Génération 3 — remplacement d'Ollama par Gemini 1.5 Flash.
+llm_client.py — Client Gemini API (REST, sans SDK).
+Génération 3 — remplacement d'Ollama par Gemini Flash.
 
 Interface publique (identique à l'ancienne version Ollama) :
     check_availability()              → dict
     generate(prompt, level, model)    → str
     generate_stream(prompt, level)    → Iterator[str]
 
-Le reste du pipeline (rag_pipeline.py, views.py, prompt_builder.py)
-n'est pas modifié. Seul ce fichier change.
+Implémentation :
+    Appels REST directs sur generativelanguage.googleapis.com via `requests`.
+    Le SDK google-generativeai (~60 Mo importés au démarrage) n'est plus
+    utilisé : sur le plan Render gratuit (512 Mo de RAM), il faisait déborder
+    le worker au démarrage (OOM).
 
 Variables d'environnement :
     GEMINI_API_KEY   (obligatoire)
-    GEMINI_MODEL     (défaut : gemini-2.0-flash)
-
-Installation :
-    pip install google-generativeai
+    GEMINI_MODEL     (défaut : gemini-2.5-flash)
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
 from collections.abc import Iterator
 
-import google.generativeai as genai
-from google.api_core.exceptions import GoogleAPIError, ResourceExhausted, InvalidArgument
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -34,31 +34,32 @@ logger = logging.getLogger(__name__)
 # Configuration
 # -------------------------------------------------------------------
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL   = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+GEMINI_MODEL   = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 
-if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
-else:
+_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+if not GEMINI_API_KEY:
     logger.warning("[llm_client] GEMINI_API_KEY non définie — le niveau LLM sera inactif.")
 
 # -------------------------------------------------------------------
 # Paramètres de génération — optimisés anti-hallucination
+# (dictionnaires envoyés tels quels en JSON — camelCase REST)
 # -------------------------------------------------------------------
-_CONFIG_LLM = genai.types.GenerationConfig(
-    temperature=0.15,
-    max_output_tokens=300,
-    top_p=0.80,
-    top_k=20,
-    candidate_count=1,
-)
+_CONFIG_LLM = {
+    "temperature":     0.15,
+    "maxOutputTokens": 300,
+    "topP":            0.80,
+    "topK":            20,
+    "candidateCount":  1,
+}
 
-_CONFIG_DIRECT = genai.types.GenerationConfig(
-    temperature=0.1,
-    max_output_tokens=150,
-    top_p=0.85,
-    top_k=15,
-    candidate_count=1,
-)
+_CONFIG_DIRECT = {
+    "temperature":     0.1,
+    "maxOutputTokens": 150,
+    "topP":            0.85,
+    "topK":            15,
+    "candidateCount":  1,
+}
 
 _LEVEL_CONFIGS = {
     "llm":    _CONFIG_LLM,
@@ -98,24 +99,37 @@ _SYSTEM_INSTRUCTION = (
 )
 
 # -------------------------------------------------------------------
-# Cache des modèles GenerativeModel (réutilisation par level+model)
-# Évite la réinstanciation à chaque requête.
+# Construction de la charge utile REST
 # -------------------------------------------------------------------
-_model_cache: dict[tuple[str, str], genai.GenerativeModel] = {}
+def _build_payload(prompt: str, level: str) -> dict:
+    """Payload JSON pour generateContent (REST v1beta)."""
+    return {
+        "contents": [
+            {"role": "user", "parts": [{"text": prompt}]},
+        ],
+        "systemInstruction": {"parts": [{"text": _SYSTEM_INSTRUCTION}]},
+        "generationConfig": dict(_LEVEL_CONFIGS.get(level, _CONFIG_LLM)),
+        "safetySettings": _SAFETY_SETTINGS,
+    }
 
 
-def _get_model(model: str, level: str) -> genai.GenerativeModel:
-    """Retourne un GenerativeModel mis en cache par (model, level)."""
-    key = (model, level)
-    if key not in _model_cache:
-        config = _LEVEL_CONFIGS.get(level, _CONFIG_LLM)
-        _model_cache[key] = genai.GenerativeModel(
-            model_name=model,
-            generation_config=config,
-            system_instruction=_SYSTEM_INSTRUCTION,
-            safety_settings=_SAFETY_SETTINGS,
-        )
-    return _model_cache[key]
+def _raise_for_api_error(resp: "requests.Response") -> None:
+    """Traduit une erreur REST Gemini en exception typée (circuit-breaker)."""
+    try:
+        detail = resp.json().get("error", {}).get("message", resp.text)
+    except (ValueError, AttributeError):
+        detail = resp.text[:300]
+
+    if resp.status_code == 429:
+        _record_failure()
+        logger.error("[llm_client] Quota Gemini dépassé : %s", detail)
+        raise RuntimeError(f"[llm_client] Quota API Gemini dépassé : {detail}")
+    if resp.status_code == 400:
+        logger.error("[llm_client] Paramètre invalide Gemini : %s", detail)
+        raise RuntimeError(f"[llm_client] Paramètre invalide : {detail}")
+    _record_failure()
+    logger.error("[llm_client] Erreur API Gemini (HTTP %d) : %s", resp.status_code, detail)
+    raise RuntimeError(f"[llm_client] Erreur Gemini (HTTP {resp.status_code}) : {detail}")
 
 
 # -------------------------------------------------------------------
@@ -150,20 +164,22 @@ def _record_failure() -> None:
 
 
 # -------------------------------------------------------------------
-# Extraction du texte brut depuis la réponse Gemini
+# Extraction du texte brut depuis la réponse Gemini (JSON REST)
 # -------------------------------------------------------------------
-def _extract_text(response) -> str:
-    """Extrait le texte d'une réponse Gemini (gère les cas de blocage)."""
-    try:
-        return response.text.strip()
-    except ValueError:
-        # Réponse bloquée par les filtres de sécurité Gemini
-        if response.candidates and response.candidates[0]:
-            finish = getattr(response.candidates[0], "finish_reason", "UNKNOWN")
-        else:
-            finish = "NO_CANDIDATE"
-        logger.warning("[llm_client] Réponse Gemini bloquée (finish_reason=%s).", finish)
-        return "Je n'ai pas cette information dans ma base. Contactez le secrétariat de SUP'PTIC."
+def _extract_text(data: dict) -> str:
+    """Extrait le texte d'une réponse generateContent (gère les cas de blocage)."""
+    candidates = data.get("candidates") or []
+    if candidates:
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts).strip()
+        if text:
+            return text
+        finish = candidates[0].get("finishReason", "UNKNOWN")
+    else:
+        finish = "NO_CANDIDATE"
+    # Réponse bloquée par les filtres de sécurité Gemini
+    logger.warning("[llm_client] Réponse Gemini bloquée (finish_reason=%s).", finish)
+    return "Je n'ai pas cette information dans ma base. Contactez le secrétariat de SUP'PTIC."
 
 
 # -------------------------------------------------------------------
@@ -199,26 +215,21 @@ def generate(
     _check_circuit()
 
     try:
-        gemini_model = _get_model(model, level)
-        response = gemini_model.generate_content(prompt)
+        resp = requests.post(
+            f"{_API_BASE}/{model}:generateContent",
+            params={"key": GEMINI_API_KEY},
+            json=_build_payload(prompt, level),
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            _raise_for_api_error(resp)
+        data = resp.json()
         _record_success()
         logger.info("[llm_client] generate() OK — model=%s level=%s", model, level)
-        return _extract_text(response)
+        return _extract_text(data)
 
-    except ResourceExhausted as exc:
-        _record_failure()
-        logger.error("[llm_client] Quota Gemini dépassé : %s", exc)
-        raise RuntimeError(f"[llm_client] Quota API Gemini dépassé : {exc}") from exc
-
-    except InvalidArgument as exc:
-        logger.error("[llm_client] Paramètre invalide Gemini : %s", exc)
-        raise RuntimeError(f"[llm_client] Paramètre invalide : {exc}") from exc
-
-    except GoogleAPIError as exc:
-        _record_failure()
-        logger.error("[llm_client] Erreur API Gemini : %s", exc)
-        raise RuntimeError(f"[llm_client] Erreur Gemini : {exc}") from exc
-
+    except RuntimeError:
+        raise
     except Exception as exc:
         _record_failure()
         logger.error("[llm_client] Erreur inattendue : %s", exc)
@@ -246,30 +257,38 @@ def generate_stream(
     _check_circuit()
 
     try:
-        gemini_model = _get_model(model, level)
-        response = gemini_model.generate_content(prompt, stream=True)
+        resp = requests.post(
+            f"{_API_BASE}/{model}:streamGenerateContent",
+            params={"key": GEMINI_API_KEY, "alt": "sse"},
+            json=_build_payload(prompt, level),
+            stream=True,
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            _raise_for_api_error(resp)
         _record_success()
         logger.info("[llm_client] generate_stream() démarré — model=%s level=%s", model, level)
 
-        for chunk in response:
-            try:
-                text = chunk.text
-                if text:
-                    yield text
-            except ValueError:
-                logger.warning("[llm_client] Chunk Gemini bloqué — skip.")
+        for raw in resp.iter_lines(decode_unicode=True):
+            if not raw or not raw.startswith("data:"):
                 continue
+            payload = raw[5:].strip()
+            if not payload or payload == "[DONE]":
+                continue
+            try:
+                data = json.loads(payload)
+            except ValueError:
+                continue
+            candidates = data.get("candidates") or []
+            if not candidates:
+                continue
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            text = "".join(p.get("text", "") for p in parts)
+            if text:
+                yield text
 
-    except ResourceExhausted as exc:
-        _record_failure()
-        logger.error("[llm_client] Quota Gemini dépassé : %s", exc)
-        raise RuntimeError(f"[llm_client] Quota API Gemini dépassé : {exc}") from exc
-
-    except GoogleAPIError as exc:
-        _record_failure()
-        logger.error("[llm_client] Erreur API Gemini (stream) : %s", exc)
-        raise RuntimeError(f"[llm_client] Erreur Gemini : {exc}") from exc
-
+    except RuntimeError:
+        raise
     except Exception as exc:
         _record_failure()
         logger.error("[llm_client] Erreur inattendue (stream) : %s", exc)
@@ -298,21 +317,27 @@ def check_availability(model: str = GEMINI_MODEL) -> dict:
         return result
 
     try:
-        available_models = [m.name for m in genai.list_models()]
-        model_found = any(model in m for m in available_models)
-
-        if model_found:
-            result["available"] = True
+        resp = requests.get(
+            _API_BASE,
+            params={"key": GEMINI_API_KEY},
+            timeout=15,
+        )
+        if resp.status_code == 400:
+            result["error"] = "Clé API Gemini invalide. Vérifiez GEMINI_API_KEY."
+        elif resp.status_code != 200:
+            result["error"] = f"Erreur API Gemini (HTTP {resp.status_code})."
         else:
-            result["error"] = (
-                f"Modèle '{model}' non trouvé. "
-                f"Modèles disponibles : {', '.join(available_models[:5])}…"
-            )
+            available_models = [m.get("name", "") for m in resp.json().get("models", [])]
+            model_found = any(model in m for m in available_models)
 
-    except InvalidArgument:
-        result["error"] = "Clé API Gemini invalide. Vérifiez GEMINI_API_KEY."
-    except GoogleAPIError as exc:
-        result["error"] = f"Erreur API Gemini : {exc}"
+            if model_found:
+                result["available"] = True
+            else:
+                result["error"] = (
+                    f"Modèle '{model}' non trouvé. "
+                    f"Modèles disponibles : {', '.join(available_models[:5])}…"
+                )
+
     except Exception as exc:
         result["error"] = str(exc)
 

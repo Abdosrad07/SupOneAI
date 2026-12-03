@@ -14,7 +14,9 @@ import numpy as np
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_DATASETS_OFFLINE", "1")
 
-from sentence_transformers import SentenceTransformer
+# NOTE : sentence_transformers (et torch, ~200 Mo) est importé de façon
+# paresseuse dans _get_model() pour ne pas dépasser la RAM du plan Render
+# gratuit (512 Mo) au démarrage du worker.
 
 logger = logging.getLogger(__name__)
 
@@ -25,13 +27,15 @@ _model_lock   = threading.Lock()
 _load_time_s  = 0.0
 
 
-def _get_model() -> SentenceTransformer:
-    """Singleton thread-safe avec double-check lock."""
+def _get_model():
+    """Singleton thread-safe avec double-check lock (import torch paresseux)."""
     global _model, _load_time_s
     if _model is not None:
         return _model
     with _model_lock:
         if _model is None:
+            from sentence_transformers import SentenceTransformer
+
             logger.info("[embedder] Chargement de %s...", _MODEL_NAME)
             t0 = time.time()
             _model = SentenceTransformer(_MODEL_NAME)

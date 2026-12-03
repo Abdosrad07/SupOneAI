@@ -1,4 +1,3 @@
-import spacy
 from typing import List
 
 
@@ -10,7 +9,13 @@ class TextPreprocessor:
         Note: la charge du modèle spaCy peut être coûteuse. Préférez
         utiliser la fonction `get_preprocessor()` pour obtenir une instance
         réutilisable plutôt que d'instancier à chaque appel.
+        
+        spaCy est importé de façon paresseuse : seul l'import pèse déjà
+        plusieurs dizaines de Mo de RAM, trop pour le plan Render gratuit
+        (512 Mo) au démarrage du worker.
         """
+        import spacy
+
         self.nlp = spacy.load(language_model)
 
     def preprocess(self, text: str) -> List[str]:
